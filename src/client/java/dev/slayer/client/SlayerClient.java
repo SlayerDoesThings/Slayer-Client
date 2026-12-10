@@ -146,11 +146,11 @@ public class SlayerClient implements ClientModInitializer {
 			}
 		});
 
-		// Slayer's Purple Gear texture pack comes with the client and is on by default
+		// Reliable Purple Gear texture pack comes with the client and is on by default
 		// (you can still switch it off in Options > Resource Packs)
 		net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("slayerclient").ifPresent(mod ->
 				net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(id("purple_gear"), mod,
-						Component.literal("\u00a75Slayer's Purple Gear"),
+						Component.literal("\u00a75Reliable Purple Gear"),
 						net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.DEFAULT_ENABLED));
 
 		dev.slayer.client.hud.HudLayout.load();
