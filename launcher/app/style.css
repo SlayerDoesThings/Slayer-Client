@@ -433,3 +433,8 @@ body:not([data-edition="dev"]) .dev-only, body:not([data-edition="dev"]) .owner-
 .btns.col { flex-direction: column; gap: 6px; }
 .danger { color: var(--bad) !important; border-color: rgba(224,58,58,.4) !important; }
 
+
+.acctrole { font: 700 9.5px 'Chakra Petch', sans-serif; font-style: normal; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 8px; margin-left: 2px; }
+.acctrole.player { background: rgba(120,140,255,.16); color: #9fb0ff; }
+.acctrole.tester { background: rgba(61,220,132,.15); color: #5ee59c; }
+.acctrole.developer { background: linear-gradient(135deg, rgba(160,32,240,.45), rgba(255,176,32,.3)); color: #ffd27a; }

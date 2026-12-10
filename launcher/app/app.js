@@ -644,11 +644,16 @@ async function paintAccount() {
   chip.classList.toggle('hidden', !rcState.configured);
   chip.classList.toggle('warn', !!u && !u.verified);
   $('#acctName').textContent = u ? u.name || u.email : 'Sign in';
+  const role = u ? (u.role || 'player') : '';
+  const rt = $('#acctRole');
+  rt.textContent = role === 'developer' ? 'DEV' : role === 'tester' ? 'TESTER' : role ? 'PLAYER' : '';
+  rt.className = 'acctrole ' + role;
+  rt.style.display = role ? '' : 'none';
   const av = $('#acctAv');
   av.style.backgroundImage = u && u.photo ? `url("${u.photo.replace(/"/g, '')}")` : '';
   av.textContent = u && !u.photo ? (u.name || u.email || '?')[0].toUpperCase() : '';
   $('#rcText').textContent = !rcState.configured ? 'Accounts aren\'t switched on in this build yet'
-    : u ? `Signed in as ${u.email}${u.provider === 'google' ? ' (Google)' : ''}${u.verified ? '' : ' - email not confirmed yet, check your inbox'}` : 'Not signed in';
+    : u ? `Signed in as ${u.email}${u.provider === 'google' ? ' (Google)' : ''} · Role: ${({ player: 'Player', tester: 'Tester', developer: 'Developer' })[u.role || 'player']}${u.verified ? '' : ' - email not confirmed yet, check your inbox'}` : 'Not signed in';
   $('#rcOpen').style.display = u ? 'none' : '';
   $('#rcOpen').disabled = !rcState.configured;
   $('#rcOut').style.display = u ? '' : 'none';

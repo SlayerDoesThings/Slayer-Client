@@ -51,6 +51,20 @@
   .badge.no { background: rgba(255,90,110,.15); color: var(--bad); }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
   .hidden { display: none !important; }
+  .role { display:inline-flex; align-items:center; gap:6px; font:700 12px 'Chakra Petch'; letter-spacing:2px; text-transform:uppercase; padding:5px 12px; border-radius:20px; margin:4px 0 14px; }
+  .role.player { background:rgba(120,140,255,.14); color:#9fb0ff; border:1px solid rgba(120,140,255,.35); }
+  .role.tester { background:rgba(61,220,132,.13); color:#5ee59c; border:1px solid rgba(61,220,132,.35); }
+  .role.developer { background:linear-gradient(135deg,rgba(160,32,240,.35),rgba(255,176,32,.2)); color:#ffd27a; border:1px solid rgba(255,190,80,.45); box-shadow:0 0 22px -6px #a020f0; }
+  .admin { width:100%; max-width:760px; margin-top:22px; text-align:left; }
+  .admin h2 { font:700 22px 'Chakra Petch'; margin-bottom:4px; }
+  .admin input { width:100%; margin:14px 0 10px; }
+  .urow { display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid var(--line); }
+  .urow .av { width:36px; height:36px; border-radius:50%; flex:none; background:var(--p) center/cover; display:grid; place-items:center; font:700 15px 'Chakra Petch'; }
+  .urow .who { flex:1; min-width:0; }
+  .urow .who b { display:block; font-size:14.5px; }
+  .urow .who span { color:var(--dim); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+  .urow select { height:36px; border-radius:9px; background:#0b0712; color:var(--text); border:1px solid rgba(255,255,255,.16); padding:0 10px; font:600 13px Inter; }
+  .stack { display:flex; flex-direction:column; align-items:center; width:100%; }
   footer { text-align: center; color: var(--dim); font-size: 12px; padding: 20px; }
   footer a { color: var(--dim); }
 </style>
@@ -79,9 +93,11 @@
   </div>
 
   <!-- signed in -->
-  <div class="box hidden" id="meBox">
+  <div class="stack hidden" id="meWrap">
+  <div class="box" id="meBox">
     <div class="avatar" id="av"></div>
     <h1 id="meName">Player</h1>
+    <div id="meRole" class="role player">Player</div>
     <p class="sub">You're signed in. Use the same account in the Reliable Client launcher.</p>
     <div class="row"><span>Email</span><b id="meEmail"></b></div>
     <div class="row"><span>Signed in with</span><b id="meProv"></b></div>
@@ -97,6 +113,14 @@
     </div>
     <div class="msg" id="msg2"></div>
   </div>
+  <div class="box admin hidden" id="admin">
+    <h2>Roles <span class="role developer" style="margin:0 0 0 8px;vertical-align:middle">Developer only</span></h2>
+    <p class="sub" style="margin:6px 0 0">Player is everyone. Tester is for people testing the client. Developer is for the people who make it.</p>
+    <input id="uq" placeholder="Search by name or email" autocomplete="off">
+    <div id="ulist"></div>
+    <div class="msg" id="msg3"></div>
+  </div>
+  </div>
 </main>
 <footer>Reliable Client is a toolkit for server operators and singleplayer - not a hack client. Not affiliated with Mojang or Microsoft. · <a href="https://discord.gg/TutZM5D38y" target="_blank" rel="noopener">Discord</a></footer>
 
@@ -107,9 +131,13 @@ import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
   updateProfile, signOut, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const app = initializeApp({ apiKey: 'AIzaSyAqSzr0sNMg2Yp8Pw4VmbI82_NmY-dRklQ', authDomain: 'reliable-client.firebaseapp.com', projectId: 'reliable-client' });
 const auth = getAuth(app);
+const db = getFirestore(app);
+const OWNERS = ['notslayerdemon@outlook.com', 'reliableclientsupport@gmail.com'];
+const ROLES = { player: 'Player', tester: 'Tester', developer: 'Developer' };
 const $ = (id) => document.getElementById(id);
 let mode = 'signin';
 
@@ -162,6 +190,7 @@ $('form').onsubmit = async (ev) => {
       const name = $('name').value.trim();
       if (name) await updateProfile(c.user, { displayName: name });
       await sendEmailVerification(c.user).catch(() => {});
+      await updateProfile(c.user, {}).catch(() => {});
       show(c.user);
       say('msg2', 'Account made - check your email to confirm it', true);
     } else {
@@ -177,9 +206,64 @@ $('forgot').onclick = async () => {
   catch (e) { say('msg', nice(e)); }
 };
 
-function show(u) {
+function paintRole(role) {
+  const r = ROLES[role] ? role : 'player';
+  $('meRole').className = 'role ' + r;
+  $('meRole').textContent = (r === 'developer' ? '★ ' : r === 'tester' ? '✓ ' : '') + ROLES[r];
+}
+
+// read (or create) the account's role document
+async function loadRole(u) {
+  const ref = doc(db, 'users', u.uid);
+  const google = u.providerData.some((p) => p.providerId === 'google.com');
+  const owner = OWNERS.includes((u.email || '').toLowerCase()) && (google || u.emailVerified);
+  const profile = { email: u.email || '', name: u.displayName || (u.email || '').split('@')[0], photo: u.photoURL || '' };
+  let snap = await getDoc(ref);
+  if (!snap.exists()) {
+    await setDoc(ref, { ...profile, role: owner ? 'developer' : 'player', created: serverTimestamp() });
+    snap = await getDoc(ref);
+  } else {
+    const d = snap.data();
+    if (d.name !== profile.name || d.photo !== profile.photo || d.email !== profile.email) await updateDoc(ref, profile).catch(() => {});
+    if (owner && d.role !== 'developer') { await updateDoc(ref, { role: 'developer' }); snap = await getDoc(ref); }
+  }
+  return snap.data().role || 'player';
+}
+
+let allUsers = [];
+async function loadAdmin() {
+  try {
+    const qs = await getDocs(collection(db, 'users'));
+    allUsers = qs.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ['developer', 'tester', 'player'].indexOf(a.role) - ['developer', 'tester', 'player'].indexOf(b.role) || (a.name || '').localeCompare(b.name || ''));
+    paintUsers();
+  } catch (e) { say('msg3', 'Could not load users: ' + e.message); }
+}
+function paintUsers() {
+  const q = $('uq').value.trim().toLowerCase();
+  const list = allUsers.filter((x) => !q || ((x.name || '') + ' ' + (x.email || '')).toLowerCase().includes(q));
+  $('ulist').innerHTML = list.map((x) => {
+    const n = (x.name || x.email || '?').replace(/[<>&"]/g, '');
+    const av = x.photo ? `style="background-image:url('${x.photo.replace(/['"()]/g, '')}')"` : '';
+    const me = x.id === auth.currentUser?.uid;
+    return `<div class="urow"><div class="av" ${av}>${x.photo ? '' : n[0].toUpperCase()}</div><div class="who"><b>${n}${me ? ' (you)' : ''}</b><span>${(x.email || '').replace(/[<>&"]/g, '')}</span></div>
+      <select data-id="${x.id}" ${me ? 'disabled title="You can\'t change your own role"' : ''}>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${x.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+  }).join('') || '<p class="sub" style="margin:14px 0">No users found.</p>';
+}
+$('uq').oninput = paintUsers;
+$('ulist').onchange = async (e) => {
+  const sel = e.target.closest('select'); if (!sel) return;
+  try {
+    await updateDoc(doc(db, 'users', sel.dataset.id), { role: sel.value });
+    const x = allUsers.find((y) => y.id === sel.dataset.id); if (x) x.role = sel.value;
+    say('msg3', (x?.name || 'User') + ' is now ' + ROLES[sel.value], true);
+  } catch (err) { say('msg3', 'Not allowed: ' + err.message); loadAdmin(); }
+};
+
+async function show(u) {
   $('authBox').classList.toggle('hidden', !!u);
-  $('meBox').classList.toggle('hidden', !u);
+  $('meWrap').classList.toggle('hidden', !u);
+  $('admin').classList.add('hidden');
   if (!u) return;
   const google = u.providerData.some((p) => p.providerId === 'google.com');
   const name = u.displayName || (u.email || '').split('@')[0];
@@ -193,6 +277,12 @@ function show(u) {
   const av = $('av');
   if (u.photoURL) { av.style.backgroundImage = `url("${u.photoURL.replace(/"/g, '')}")`; av.textContent = ''; }
   else { av.style.backgroundImage = ''; av.textContent = name[0] ? name[0].toUpperCase() : '?'; }
+  paintRole('player');
+  try {
+    const role = await loadRole(u);
+    paintRole(role);
+    if (role === 'developer') { $('admin').classList.remove('hidden'); loadAdmin(); }
+  } catch (e) { say('msg2', 'Could not load your role: ' + e.message); }
 }
 onAuthStateChanged(auth, show);
 

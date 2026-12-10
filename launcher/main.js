@@ -201,7 +201,12 @@ function dec(s) {
 }
 
 function rcPublic(u) {
-  return u ? { email: u.email, name: u.name, photo: u.photo, verified: u.verified, provider: u.provider } : null;
+  return u ? { email: u.email, name: u.name, photo: u.photo, verified: u.verified, provider: u.provider, role: u.role || 'player' } : null;
+}
+
+async function withRole(u) {
+  try { u.role = await auth.getRole(authCfg(), u); } catch { u.role = (settings.rcUser && settings.rcUser.role) || 'player'; }
+  return u;
 }
 
 function rcKeep(u) {
@@ -217,7 +222,7 @@ async function rcFresh() {
   if (rc && rc.expires > Date.now()) return rc;
   const t = dec(settings.rcToken);
   if (!t) return null;
-  rc = await auth.refresh(authCfg(), t, settings.rcProvider);
+  rc = await withRole(await auth.refresh(authCfg(), t, settings.rcProvider));
   settings.rcUser = rcPublic(rc);
   if (rc.refreshToken && rc.refreshToken !== t) settings.rcToken = enc(rc.refreshToken);
   save();
@@ -525,14 +530,14 @@ app.whenReady().then(async () => {
   ipcMain.handle('rc:signup', rcTry(async (cfg, email, password, name) => {
     if (!okEmail(email)) return { ok: false, error: 'That email doesn\'t look right' };
     if (String(password || '').length < 6) return { ok: false, error: 'Password needs at least 6 characters' };
-    return rcKeep(await auth.signUp(cfg, email.trim(), password, String(name || '').trim().slice(0, 32)));
+    return rcKeep(await withRole(await auth.signUp(cfg, email.trim(), password, String(name || '').trim().slice(0, 32))));
   }));
-  ipcMain.handle('rc:signin', rcTry(async (cfg, email, password) => rcKeep(await auth.signIn(cfg, String(email || '').trim(), password || ''))));
+  ipcMain.handle('rc:signin', rcTry(async (cfg, email, password) => rcKeep(await withRole(await auth.signIn(cfg, String(email || '').trim(), password || '')))));
   ipcMain.handle('rc:google', rcTry(async (cfg) => {
     googleCancelled = false;
     const u = await auth.googleSignIn(cfg, (url) => shell.openExternal(url), () => googleCancelled);
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
-    return rcKeep(u);
+    return rcKeep(await withRole(u));
   }));
   ipcMain.handle('rc:google:cancel', () => { googleCancelled = true; });
   ipcMain.handle('rc:reset', rcTry(async (cfg, email) => {

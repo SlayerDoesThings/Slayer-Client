@@ -144,4 +144,23 @@ function googleSignIn(cfg, openUrl, isCancelled) {
   });
 }
 
-module.exports = { signUp, signIn, sendVerify, resetPassword, refresh, deleteAccount, googleSignIn, lookup };
+// ---- Roles (Firestore users/{uid}.role): player (everyone), tester, developer. Only Developers can change roles.
+const OWNERS = ['notslayerdemon@outlook.com', 'reliableclientsupport@gmail.com'];
+const ROLES = ['player', 'tester', 'developer'];
+async function getRole(cfg, u) {
+  const base = `https://firestore.googleapis.com/v1/projects/${cfg.projectId || 'reliable-client'}/databases/(default)/documents/users`;
+  const H = { Authorization: 'Bearer ' + u.idToken, 'Content-Type': 'application/json' };
+  let r = await fetch(base + '/' + u.uid, { headers: H });
+  if (r.status === 404) {
+    const owner = OWNERS.includes((u.email || '').toLowerCase()) && u.verified;
+    const fields = { email: { stringValue: u.email || '' }, name: { stringValue: u.name || '' }, photo: { stringValue: u.photo || '' }, role: { stringValue: owner ? 'developer' : 'player' } };
+    await fetch(base + '?documentId=' + encodeURIComponent(u.uid), { method: 'POST', headers: H, body: JSON.stringify({ fields }) });
+    r = await fetch(base + '/' + u.uid, { headers: H });
+  }
+  if (!r.ok) return 'player';
+  const j = await r.json();
+  const role = j.fields && j.fields.role && j.fields.role.stringValue;
+  return ROLES.includes(role) ? role : 'player';
+}
+
+module.exports = { getRole, signUp, signIn, sendVerify, resetPassword, refresh, deleteAccount, googleSignIn, lookup };
