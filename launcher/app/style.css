@@ -438,3 +438,10 @@ body:not([data-edition="dev"]) .dev-only, body:not([data-edition="dev"]) .owner-
 .acctrole.player { background: rgba(120,140,255,.16); color: #9fb0ff; }
 .acctrole.tester { background: rgba(61,220,132,.15); color: #5ee59c; }
 .acctrole.developer { background: linear-gradient(135deg, rgba(160,32,240,.45), rgba(255,176,32,.3)); color: #ffd27a; }
+
+/* Discord */
+.rail .discordnav svg.dc { fill: currentColor; stroke: none; }
+.rail .discordnav:hover { color: #fff; background: rgba(88,101,242,.25); }
+.discordtop { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; margin-right: 8px; border-radius: 14px; border: 0; background: #5865f2; color: #fff; font: 600 12px var(--display); cursor: pointer; -webkit-app-region: no-drag; box-shadow: 0 6px 18px -8px #5865f2; }
+.discordtop:hover { filter: brightness(1.12); }
+.discordtop svg { width: 15px; height: 15px; fill: currentColor; }

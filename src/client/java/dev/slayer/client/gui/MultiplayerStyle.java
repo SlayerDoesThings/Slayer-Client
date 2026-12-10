@@ -107,6 +107,8 @@ public final class MultiplayerStyle {
 					startedAt = System.currentTimeMillis();
 					net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(screen, java.net.URI.create(srv[0]));
 				}).bounds(screen.width - 96, 6, 90, 20).build());
+		Screens.getWidgets(screen).add(Button.builder(Component.literal("\u00a79\u25cf \u00a7fDiscord"),
+				b -> dev.slayer.client.SlayerClient.openDiscord(screen)).bounds(screen.width - 164, 6, 64, 20).build());
 		String[] last = lastServer();
 		if (last != null) {
 			String label = last[0].length() > 16 ? last[0].substring(0, 15) + "…" : last[0];

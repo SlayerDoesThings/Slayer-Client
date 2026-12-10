@@ -34,6 +34,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class SlayerClient implements ClientModInitializer {
+	/** The Reliable Client Discord server. */
+	public static final String DISCORD = "https://discord.gg/uncAGfTA";
+
+	public static void openDiscord(net.minecraft.client.gui.screens.Screen from) {
+		net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(from, java.net.URI.create(DISCORD));
+	}
+
 	public static final String MOD_ID = "slayerclient";
 	public static final String NAME = "Reliable Client";
 	public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance()
@@ -179,6 +186,8 @@ public class SlayerClient implements ClientModInitializer {
 					b -> mc.gui.setScreen(new ClickGuiScreen(screen))).bounds(4, 4, 98, 20).build());
 			Screens.getWidgets(screen).add(Button.builder(Component.literal("\u00a7d\u2709 Update Log"),
 					b -> mc.gui.setScreen(new dev.slayer.client.gui.UpdateLogScreen(screen))).bounds(106, 4, 80, 20).build());
+			Screens.getWidgets(screen).add(Button.builder(Component.literal("\u00a79\u25cf \u00a7fDiscord"),
+					b -> openDiscord(screen)).bounds(190, 4, 64, 20).build());
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, key) -> {
 				if (menuKey.matches(key)) mc.gui.setScreen(new ClickGuiScreen(s));
 			});

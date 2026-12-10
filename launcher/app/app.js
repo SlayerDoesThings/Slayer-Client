@@ -718,6 +718,9 @@ $('#acctForgot').onclick = async () => {
   r.ok ? acctMsg('Sent - check your email for a reset link', true) : acctMsg(r.error);
 };
 $('#acctSkip').onclick = () => { S.rc.skip(); closeAccount(); };
+const DISCORD = 'https://discord.gg/uncAGfTA';
+$('#discordBtn').onclick = () => S.link(DISCORD);
+$('#discordTop').onclick = () => S.link(DISCORD);
 $('#acctChip').onclick = () => (rcState.user ? (go('settings'), $('#rcText').scrollIntoView({ block: 'center', behavior: 'smooth' })) : openAccount());
 $('#rcOpen').onclick = () => openAccount();
 $('#rcOut').onclick = async () => { await S.rc.signOut(); paintAccount(); };

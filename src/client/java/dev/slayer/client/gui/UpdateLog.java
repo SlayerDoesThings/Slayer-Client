@@ -24,6 +24,7 @@ public final class UpdateLog {
 					"+ Launcher: the Reliable Client mod stays off until you turn it on in Mods",
 					"+ FPS Boost (built in, on by default): skips mobs, chests and signs hidden behind walls or far away, stops particle lag, low FPS when tabbed out",
 					"* Launcher: tuned Java memory settings for fewer lag spikes",
+					"+ Discord button in the launcher and in game (title screen, pause menu, Multiplayer) - join at discord.gg/uncAGfTA",
 					"+ Accounts: roles - Player (everyone), Tester and Developer, shown in the launcher and on the website",
 					"+ Launcher: Reliable Client accounts - sign in with email or Google, confirm email, reset password",
 					"+ Launcher: direct launch like Lunar - sign in with Microsoft once and Play starts Minecraft itself (needs an approved App ID)",
