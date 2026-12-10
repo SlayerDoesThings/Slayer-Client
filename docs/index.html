@@ -1,4 +1,282 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Reliable Client</title>
-<meta http-equiv="refresh" content="0; url=https://sites.google.com/view/reliable-client">
-<link rel="icon" href="icon.png"></head><body style="background:#07040b;color:#eee;font-family:sans-serif">
-<p>Going to <a href="https://sites.google.com/view/reliable-client" style="color:#c56bff">Reliable Client</a>... Looking for your account? <a href="account.html" style="color:#c56bff">Sign in here</a>.</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliable Client - Minecraft 26.3 toolkit for operators</title>
+<meta name="description" content="Reliable Client: a powerful Minecraft 26.3 toolkit for server operators and singleplayer worlds, with its own launcher, a Lunar-style HUD and built-in FPS Boost. Not a hack client.">
+<link rel="icon" href="https://slayerdoesthings.github.io/Slayer-Client/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#a020f0;--p2:#c56bff;--p3:#e3b8ff;--bg:#06030b;--line:rgba(255,255,255,.09);--dim:#a99bb8;--text:#f4edfb;--good:#3ddc84;--warn:#ffc35c;--blue:#9fb0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.disp{font-family:'Chakra Petch',sans-serif;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+/* background */
+.aurora{position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(800px 500px at 10% -5%,rgba(160,32,240,.32),transparent 60%),
+ radial-gradient(700px 500px at 100% 20%,rgba(76,64,255,.18),transparent 60%),
+ radial-gradient(600px 400px at 50% 110%,rgba(224,64,154,.12),transparent 60%)}
+.gridbg{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(197,107,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(197,107,255,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask:radial-gradient(1100px 700px at 50% 0%,#000,transparent 80%);mask:radial-gradient(1100px 700px at 50% 0%,#000,transparent 80%)}
+/* nav */
+nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(6,3,11,.72);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:26px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px 'Chakra Petch';letter-spacing:4px;white-space:nowrap}
+.brand img{width:36px;height:36px;filter:drop-shadow(0 0 12px rgba(160,32,240,.8))}
+.brand b{color:var(--p2)}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{padding:8px 14px;border-radius:10px;color:var(--dim);font-weight:500;font-size:15px;transition:.15s}
+.links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.links a.on{color:var(--text);background:rgba(160,32,240,.18)}
+.navcta{display:flex;gap:8px}
+.burger{display:none;margin-left:auto;background:none;border:0;color:var(--text);font-size:26px;cursor:pointer}
+@media(max-width:940px){.links,.navcta{display:none}.burger{display:block}
+ nav.top.open .links{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#0b0614;padding:12px 20px;border-bottom:1px solid var(--line)}
+ nav.top.open .navcta{display:flex;position:absolute;top:calc(68px + 264px);left:20px}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border-radius:13px;font:600 15px Inter;border:0;cursor:pointer;transition:transform .15s,filter .15s,box-shadow .15s;white-space:nowrap}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.sm{height:40px;padding:0 16px;font-size:14px;border-radius:11px}
+.btn.main{background:linear-gradient(135deg,#b24cff,var(--p) 45%,#6a12b0);color:#fff;box-shadow:0 12px 34px -12px var(--p)}
+.btn.main:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 18px 40px -12px var(--p)}
+.btn.disc{background:#5865f2;color:#fff;box-shadow:0 12px 30px -14px #5865f2}
+.btn.disc:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);color:var(--text)}
+.btn.ghost:hover{border-color:var(--p2);background:rgba(160,32,240,.12)}
+/* bits */
+.kick{display:inline-flex;align-items:center;gap:8px;font:600 12px 'Chakra Petch';letter-spacing:3.5px;text-transform:uppercase;color:#d39bff;padding:7px 14px;border-radius:30px;background:rgba(160,32,240,.14);border:1px solid rgba(197,107,255,.32);margin-bottom:20px}
+.kick i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+.grad{background:linear-gradient(100deg,#fff 10%,var(--p3) 45%,var(--p) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dim{color:var(--dim)}
+.card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:22px;padding:26px;transition:transform .2s,border-color .2s}
+.card.hov:hover{transform:translateY(-4px);border-color:rgba(197,107,255,.45)}
+.ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:linear-gradient(140deg,rgba(160,32,240,.45),rgba(90,20,160,.25));border:1px solid rgba(214,150,255,.35);box-shadow:0 10px 26px -10px var(--p);margin-bottom:16px}
+.pill{display:inline-block;font:600 11.5px Inter;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.p-op{background:rgba(255,176,32,.14);color:var(--warn);border:1px solid rgba(255,176,32,.3)}
+.p-srv{background:rgba(61,220,132,.12);color:#5ee59c;border:1px solid rgba(61,220,132,.28)}
+.p-you{background:rgba(120,140,255,.13);color:var(--blue);border:1px solid rgba(120,140,255,.3)}
+section.page{display:none;animation:fade .35s ease}
+section.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec{padding:80px 0}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:50px;align-items:center;padding:70px 0 60px}
+.hero h1{font-size:clamp(42px,6vw,70px);letter-spacing:-.5px;margin-bottom:20px}
+.hero p.lead{font-size:19px;max-width:500px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.stats{display:flex;gap:34px;margin-top:36px;flex-wrap:wrap}
+.stats b{display:block;font:700 30px 'Chakra Petch';color:#d39bff}
+.stats span{color:var(--dim);font-size:13px}
+.shot{position:relative}
+.shot:before{content:"";position:absolute;inset:8% -4% -4% 6%;background:radial-gradient(closest-side,rgba(160,32,240,.6),transparent);filter:blur(30px);z-index:-1}
+.shot img{width:100%;border-radius:16px;border:1px solid rgba(214,150,255,.35);box-shadow:0 40px 90px -20px #000;transform:perspective(1400px) rotateY(-10deg) rotateX(3deg);transition:transform .5s}
+.shot:hover img{transform:perspective(1400px) rotateY(-3deg) rotateX(1deg)}
+.float{position:absolute;display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;background:rgba(20,10,32,.92);border:1px solid rgba(214,150,255,.3);box-shadow:0 20px 40px -15px #000;animation:bob 5s ease-in-out infinite}
+.float b{font-size:14px;display:block}.float span{font-size:12px;color:var(--dim)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(max-width:940px){.hero{grid-template-columns:1fr}.shot img{transform:none}}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.bento .big{grid-column:span 4;min-height:260px;background:linear-gradient(135deg,rgba(160,32,240,.3),rgba(40,10,70,.35))}
+.bento .sm{grid-column:span 2}
+@media(max-width:940px){.bento .big,.bento .sm{grid-column:span 6}}
+.bars{position:absolute;right:30px;bottom:28px;display:flex;align-items:flex-end;gap:12px}
+.bars div{text-align:center;font-size:12px;color:var(--dim)}
+.bars i{display:block;width:52px;border-radius:10px 10px 4px 4px;margin-bottom:6px}
+@media(max-width:600px){.bars{display:none}}
+.band{display:flex;align-items:center;gap:30px;flex-wrap:wrap;padding:44px;background:linear-gradient(120deg,rgba(160,32,240,.3),rgba(88,101,242,.2))}
+.band h2{font-size:34px;margin-bottom:8px}
+/* toggles */
+.tbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:26px 0 10px}
+.search{flex:1;min-width:240px;height:48px;padding:0 18px 0 46px;border-radius:13px;background:rgba(255,255,255,.04) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="%23a99bb8" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>') no-repeat 16px center;border:1px solid rgba(255,255,255,.14);color:var(--text);font:500 15px Inter;outline:none}
+.search:focus{border-color:var(--p2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 30px}
+.chip{padding:8px 14px;border-radius:30px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--dim);font:600 13px Inter;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--text)}
+.chip.on{background:rgba(160,32,240,.22);border-color:rgba(197,107,255,.5);color:var(--text)}
+.cat{margin-bottom:44px}
+.cathead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.cathead .ico{margin:0}
+.cathead h2{font-size:28px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:940px){.tgrid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.tgrid{grid-template-columns:1fr}}
+.tg{padding:20px 22px}
+.tg .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:6px}
+.tg h3{font-size:18px}
+.tg p{color:var(--dim);font-size:14px}
+.empty{display:none;text-align:center;padding:40px;color:var(--dim)}
+/* versions */
+.vtop{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+@media(max-width:940px){.vtop{grid-template-columns:1fr}}
+.grass{width:64px;height:64px;border-radius:14px;background:linear-gradient(#5aa33a 0 30%,#8b5a2b 30%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 10px 24px -8px #000;flex:none}
+.timeline{position:relative;margin-top:24px}
+.timeline:before{content:"";position:absolute;left:16px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--p),rgba(160,32,240,.1))}
+.ver{position:relative;padding-left:48px;margin-bottom:20px}
+.ver .dot{position:absolute;left:9px;top:26px;width:16px;height:16px;border-radius:50%;background:#3a2152;border:3px solid var(--bg)}
+.ver.latest .dot{background:var(--p);box-shadow:0 0 18px var(--p)}
+.ver summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ver summary::-webkit-details-marker{display:none}
+.ver summary h3{font-size:22px}
+.ver summary .more{margin-left:auto;color:var(--dim);font-size:13px}
+.ver ul{margin:14px 0 0 18px;color:var(--dim);font-size:14.5px}
+.ver li{margin:4px 0}
+/* download */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:940px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:600px){.steps{grid-template-columns:1fr}}
+.num{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p),#6a12b0);font:700 20px 'Chakra Petch';margin-bottom:16px;box-shadow:0 10px 24px -8px var(--p)}
+.dlbox{display:grid;grid-template-columns:1fr 460px;gap:44px;align-items:center}
+@media(max-width:940px){.dlbox{grid-template-columns:1fr}}
+.dlbox img{width:100%;border-radius:14px;border:1px solid rgba(214,150,255,.35);box-shadow:0 30px 70px -20px #000,0 0 60px -10px rgba(160,32,240,.6)}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:600;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";float:right;color:var(--p2);font-size:20px}
+.faq details[open] summary:after{content:"–"}
+.faq p{color:var(--dim);margin-top:8px;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:34px 0;color:var(--dim);font-size:13.5px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="gridbg"></div>
+<nav class="top" id="nav"><div class="wrap">
+ <a class="brand" href="#home"><img src="https://slayerdoesthings.github.io/Slayer-Client/icon.png" alt="">RELIABLE<b>CLIENT</b></a>
+ <div class="links">
+  <a href="#home" data-p="home">Home</a><a href="#toggles" data-p="toggles">Toggles</a><a href="#versions" data-p="versions">Versions</a><a href="#download" data-p="download">Download</a><a href="https://slayerdoesthings.github.io/Slayer-Client/account.html" target="_blank" rel="noopener">Account</a>
+ </div>
+ <div class="navcta"><a class="btn sm disc" href="https://discord.gg/TutZM5D38y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Discord</a><a class="btn sm main" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</a></div>
+ <button class="burger" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Menu">☰</button>
+</div></nav>
+
+<!-- HOME -->
+<section class="page" id="p-home"><div class="wrap">
+ <div class="hero">
+  <div>
+   <div class="kick"><i></i>Minecraft Java 26.3 · v1.45</div>
+   <h1><span class="grad">The client built<br>for operators.</span></h1>
+   <p class="lead dim">90 toggles, a Lunar-style HUD, built-in FPS Boost and its own one-click launcher. Made for server operators and singleplayer worlds.</p>
+   <div class="cta">
+    <a class="btn main" href="https://github.com/SlayerDoesThings/Slayer-Client/raw/main/downloads/Reliable-Client-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+    <a class="btn disc" href="https://discord.gg/TutZM5D38y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Join the Discord</a>
+    <a class="btn ghost" href="https://slayerdoesthings.github.io/Slayer-Client/account.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</a>
+   </div>
+   <div class="stats"><div><b>90</b><span>toggles</span></div><div><b>1 click</b><span>install &amp; play</span></div><div><b>26.3</b><span>Minecraft version</span></div><div><b>Free</b><span>forever</span></div></div>
+  </div>
+  <div class="shot">
+   <img src="https://slayerdoesthings.github.io/Slayer-Client/img/launcher.jpg" alt="The Reliable Client launcher">
+   <div class="float" style="left:-14px;bottom:-14px"><span style="font-size:22px">⚡</span><div><b>FPS Boost</b><span>built in · on by default</span></div></div>
+   <div class="float" style="right:-10px;top:-18px;animation-delay:-2.5s"><span style="font-size:22px">🛡</span><div><b>Not a hack client</b><span>OP &amp; singleplayer tools</span></div></div>
+  </div>
+ </div>
+ <div class="sec reveal" style="padding-top:30px">
+  <div class="kick">Why Reliable</div>
+  <h2 style="font-size:clamp(30px,4vw,44px);margin-bottom:30px">Everything you need. <span class="dim">Nothing you don't.</span></h2>
+  <div class="bento">
+   <div class="card hov big"><div class="ico">⚡</div><h3 style="font-size:26px;margin-bottom:8px">FPS Boost, built right in</h3><p class="dim" style="max-width:400px">Skips mobs, chests and signs you can't see, stops particle floods and saves power when you tab out. No extra mods to install.</p>
+    <div class="bars"><div><i style="height:60px;background:rgba(255,255,255,.12)"></i>Vanilla</div><div><i style="height:140px;background:linear-gradient(#e3b8ff,#a020f0);box-shadow:0 0 30px -4px #a020f0"></i><span style="color:#e3b8ff">Reliable*</span></div></div></div>
+   <div class="card hov sm"><div class="ico">🛠</div><h3 style="font-size:20px;margin-bottom:6px">Operator tools</h3><p class="dim" style="font-size:14.5px">World Edit, game rules, player panel, mob control - from a menu instead of typing commands.</p></div>
+   <div class="card hov sm"><div class="ico">🗺</div><h3 style="font-size:20px;margin-bottom:6px">Lunar-style HUD</h3><p class="dim" style="font-size:14.5px">Round minimap, keystrokes, armor, clock and info HUD you can drag anywhere.</p></div>
+   <div class="card hov sm"><div class="ico">🤖</div><h3 style="font-size:20px;margin-bottom:6px">Automation</h3><p class="dim" style="font-size:14.5px">Auto Craft, Farm, Trade, Book Finder, Shulker and Player AI pathfinding.</p></div>
+   <div class="card hov sm"><div class="ico">🚀</div><h3 style="font-size:20px;margin-bottom:6px">One-click launcher</h3><p class="dim" style="font-size:14.5px">Installs Fabric for you, updates itself and browses Modrinth &amp; CurseForge mods.</p></div>
+  </div>
+  <p class="dim" style="font-size:12.5px;margin-top:14px">*Biggest gains in busy places like mob farms, storage rooms and villager halls.</p>
+ </div>
+ <div class="reveal" style="padding-bottom:30px"><div class="card band">
+  <div style="font-size:60px;filter:drop-shadow(0 0 20px rgba(160,32,240,.8))">🛡</div>
+  <div style="flex:1;min-width:260px"><h2>Not a hack client.</h2><p class="dim" style="font-size:16.5px">Server features only work in singleplayer, on servers that run Reliable Client, or for players with operator (OP) permission. The mod stays off until you switch it on in the launcher.</p></div>
+  <a class="btn main" href="#toggles">See all 90 toggles</a>
+ </div></div>
+</div></section>
+
+<!-- TOGGLES -->
+<section class="page" id="p-toggles"><div class="wrap sec" style="padding-top:60px">
+ <div class="kick">All toggles</div>
+ <h1 style="font-size:clamp(40px,5.5vw,62px);margin-bottom:14px"><span class="grad">90 toggles.</span> One menu.</h1>
+ <p class="dim" style="font-size:18px;max-width:720px">Press <b style="color:#fff">Right Shift</b> in game to open the Reliable Client menu. Give any toggle its own hotkey in Options &gt; Controls.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><span class="pill p-you">Only you see it</span><span class="pill p-srv">Server - singleplayer or a Reliable Client server</span><span class="pill p-op">OP - needs operator / cheats</span></div>
+ <div class="tbar"><input class="search" id="q" placeholder="Search toggles, e.g. minimap, auto, mine..." autocomplete="off"></div>
+ <div class="chips" id="chips"></div>
+ <div id="cats"></div>
+ <div class="empty" id="empty">No toggle matches that search.</div>
+</div></section>
+
+<!-- VERSIONS -->
+<section class="page" id="p-versions"><div class="wrap sec" style="padding-top:60px">
+ <div class="kick">Versions</div>
+ <h1 style="font-size:clamp(40px,5.5vw,60px);margin-bottom:28px"><span class="grad">Every version.</span></h1>
+ <div class="vtop">
+  <div class="card" style="background:linear-gradient(135deg,rgba(160,32,240,.32),rgba(40,10,70,.3))"><div style="display:flex;gap:16px;align-items:center"><div class="grass"></div><div><div class="dim" style="font-size:13px">Minecraft: Java Edition</div><h2 style="font-size:34px">v26.3</h2></div></div>
+   <div style="margin:16px 0;display:flex;gap:8px;flex-wrap:wrap"><span class="pill p-srv">Supported</span><span class="pill p-you">Fabric 0.20.1</span><span class="pill p-you">Reliable Client 1.45</span></div>
+   <a class="btn main sm" href="https://github.com/SlayerDoesThings/Slayer-Client/raw/main/downloads/Reliable-Client-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for 26.3</a></div>
+  <div class="card" style="opacity:.7"><div class="dim" style="font-size:13px">Minecraft: Java Edition</div><h2 style="font-size:28px;margin:4px 0 12px">Next version</h2><span class="pill p-you">Comes when Minecraft releases it</span><p class="dim" style="font-size:14px;margin-top:12px">Join the Discord to hear first.</p></div>
+  <div class="card" style="opacity:.7"><div class="dim" style="font-size:13px">Minecraft: Bedrock Edition</div><h2 style="font-size:28px;margin:4px 0 12px">Not supported</h2><span class="pill p-you">Java Edition only</span><p class="dim" style="font-size:14px;margin-top:12px">Reliable Client is a Fabric mod for Java.</p></div>
+ </div>
+ <h2 style="font-size:32px;margin:56px 0 6px">Update history</h2>
+ <p class="dim">Click a version to see everything in it.</p>
+ <div class="timeline" id="timeline"></div>
+</div></section>
+
+<!-- DOWNLOAD -->
+<section class="page" id="p-download"><div class="wrap sec" style="padding-top:60px">
+ <div class="dlbox">
+  <div><div class="kick">Download</div><h1 style="font-size:clamp(40px,5.5vw,60px);margin-bottom:16px"><span class="grad">Get Reliable Client</span></h1>
+   <p class="dim" style="font-size:18px;max-width:520px">One setup. It installs Fabric and Reliable Client for Minecraft 26.3 by itself, then you press Play.</p>
+   <div class="cta"><a class="btn main" href="https://github.com/SlayerDoesThings/Slayer-Client/raw/main/downloads/Reliable-Client-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a><a class="btn ghost" href="https://github.com/SlayerDoesThings/Slayer-Client" target="_blank" rel="noopener">Source on GitHub</a></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><span class="pill p-you">Windows 10 / 11</span><span class="pill p-you">Minecraft Java 26.3</span><span class="pill p-srv">Free</span></div></div>
+  <img src="https://slayerdoesthings.github.io/Slayer-Client/img/launcher.jpg" alt="">
+ </div>
+ <h2 style="font-size:32px;margin:60px 0 20px">Install in 4 steps</h2>
+ <div class="steps">
+  <div class="card hov"><div class="num">1</div><h3 style="font-size:19px;margin-bottom:6px">Run the setup</h3><p class="dim" style="font-size:14px">Open Reliable-Client-Setup.exe. If SmartScreen shows, press More info - Run anyway.</p></div>
+  <div class="card hov"><div class="num">2</div><h3 style="font-size:19px;margin-bottom:6px">Open the launcher</h3><p class="dim" style="font-size:14px">It installs Fabric and Reliable Client for you.</p></div>
+  <div class="card hov"><div class="num">3</div><h3 style="font-size:19px;margin-bottom:6px">Switch the mod on</h3><p class="dim" style="font-size:14px">Mods page - turn on the Reliable Client mod.</p></div>
+  <div class="card hov"><div class="num">4</div><h3 style="font-size:19px;margin-bottom:6px">Press Play</h3><p class="dim" style="font-size:14px">In game, press Right Shift for the menu.</p></div>
+ </div>
+ <h2 style="font-size:32px;margin:60px 0 10px">Questions</h2>
+ <div class="faq">
+  <details><summary>Is Reliable Client a hack client?</summary><p>No. It's a toolkit for server operators and singleplayer. Server features only work in singleplayer, on servers that run Reliable Client, or when you have operator permission.</p></details>
+  <details><summary>Do I need to own Minecraft?</summary><p>Yes - you need Minecraft: Java Edition. Reliable Client starts the game through your own Minecraft account.</p></details>
+  <details><summary>Why does Windows show a warning?</summary><p>The setup isn't signed with a paid certificate yet, so SmartScreen asks first. Press More info - Run anyway.</p></details>
+  <details><summary>Will it slow my game down?</summary><p>No - FPS Boost is built in and on by default. It skips things you can't see and caps particle floods.</p></details>
+  <details><summary>Where do I get help?</summary><p>Join the Discord - <a href="https://discord.gg/TutZM5D38y" target="_blank" rel="noopener" style="color:#c56bff">discord.gg/TutZM5D38y</a>.</p></details>
+ </div>
+</div></section>
+
+<footer><div class="wrap">
+ <div><b style="color:var(--text)">Reliable Client</b> · Minecraft 26.3 toolkit for operators · Not affiliated with Mojang or Microsoft.</div>
+ <div style="display:flex;gap:18px"><a href="#toggles">Toggles</a><a href="#versions">Versions</a><a href="#download">Download</a><a href="https://slayerdoesthings.github.io/Slayer-Client/account.html" target="_blank" rel="noopener">Account</a><a href="https://discord.gg/TutZM5D38y" target="_blank" rel="noopener">Discord</a></div>
+</div></footer>
+
+<script>
+const DATA={"mods": [{"n": "Air Place", "d": "Place blocks in mid-air - right-click with a block while looking at the sky", "c": "BUILD"}, {"n": "Armor Status", "d": "Shows armor durability", "c": "HUD"}, {"n": "Auto Book Finder", "d": "Re-rolls a librarian (breaks + puts back the lectern) until it sells the book you want", "c": "AUTO"}, {"n": "Auto Craft", "d": "Open a crafting table (or your inventory) and it crafts the chosen item until you run out - pick from every recipe you know", "c": "UTILITY"}, {"n": "Auto Eat", "d": "Eats food from your hotbar when you get hungry", "c": "UTILITY"}, {"n": "Auto Farm", "d": "Harvests grown crops near you and replants them", "c": "UTILITY"}, {"n": "Auto Place", "d": "Concrete powder into water (and mines it back), or plants flowers / fills floor holes with the block in your hand", "c": "BUILD"}, {"n": "Auto Reconnect", "d": "Rejoins the server if you get disconnected", "c": "UTILITY"}, {"n": "Auto Respawn", "d": "Skips the death screen", "c": "UTILITY"}, {"n": "Auto Shulker", "d": "Puts the items you pick (gold ingots, diamonds...) into a shulker box in your inventory", "c": "AUTO"}, {"n": "Auto Sprint", "d": "Always sprint when walking forward", "c": "MOVEMENT"}, {"n": "Auto Tool", "d": "Picks the best tool in your hotbar for the block you mine", "c": "UTILITY"}, {"n": "Auto Torch", "d": "Places torches evenly as you walk (every N blocks) so caves and bases stay lit", "c": "UTILITY"}, {"n": "Auto Totem", "d": "Keeps a Totem of Undying in your offhand", "c": "UTILITY"}, {"n": "Auto Trade", "d": "Trades with villagers by itself for emeralds (opens the villagers around you)", "c": "AUTO"}, {"n": "Auto Walk", "d": "Keeps walking forward without holding W", "c": "MOVEMENT"}, {"n": "AutoFish", "d": "Reels in when a fish bites, then casts again", "c": "UTILITY"}, {"n": "Block Miner", "d": "Mines the block type you pick (or the block you look at) around you and brings it to you (needs op / cheats)", "c": "MINERS"}, {"n": "Block Outline", "d": "Thick purple outline on the block you look at", "c": "VISUAL"}, {"n": "Block X-Ray", "d": "Outlines the block you pick through walls (your own worlds / servers you're op on)", "c": "VISUAL"}, {"n": "Boat Flight", "d": "Fly in a boat - WASD/look to steer, Space up, Ctrl down", "c": "MOVEMENT"}, {"n": "Breadcrumbs", "d": "Purple trail showing where you walked", "c": "VISUAL"}, {"n": "Bridge Builder", "d": "Places the block in your hand under your feet as you walk off edges", "c": "BUILD"}, {"n": "Clear Weather", "d": "Stop rain and thunder", "c": "WORLD"}, {"n": "Clock", "d": "Real time, Minecraft time and how long you've played", "c": "HUD"}, {"n": "Copy Coords", "d": "Copies your coordinates to the clipboard", "c": "UTILITY"}, {"n": "Custom Crosshair", "d": "Purple crosshair - pick the style, size and gap", "c": "VISUAL"}, {"n": "Dark Spots", "d": "Shows where it's dark enough for mobs to spawn (red = always, yellow = at night)", "c": "VISUAL"}, {"n": "Day", "d": "Set the time to day", "c": "WORLD"}, {"n": "Death Coords", "d": "Tells you where you died (only you see it)", "c": "UTILITY"}, {"n": "Difficulty", "d": "Right-click to pick, left-click to apply", "c": "WORLD"}, {"n": "Durability Alert", "d": "Warns before your tools or armor break", "c": "HUD"}, {"n": "ESP", "d": "See players, mobs and chests through walls (your own worlds / servers you're op on)", "c": "VISUAL"}, {"n": "Enderman Look", "d": "Looks at the nearest enderman (up to 100m) so it comes to you - great with Mob Aura", "c": "UTILITY"}, {"n": "Excavator", "d": "Left-click block A, then block B - bots dig out the box", "c": "MINERS"}, {"n": "FPS Boost", "d": "Built-in speed-ups: skips mobs, chests and signs you can't see, stops particle lag and saves power in the background", "c": "VISUAL"}, {"n": "Fast Place", "d": "No delay between placing blocks while holding right-click", "c": "BUILD"}, {"n": "Faster Hoppers", "d": "Hoppers move items 2x, 4x or 8x faster - singleplayer & Reliable Client servers: every hopper; op on a normal server: the hoppers near you", "c": "WORLD"}, {"n": "Feed", "d": "Fill hunger + saturation", "c": "SERVER"}, {"n": "Flight", "d": "Creative-style flight - double-tap Space to fly, Space up, Shift down, arrows = speed", "c": "SERVER"}, {"n": "Freecam", "d": "Fly through walls as a spectator; turning it off puts you back exactly where you were", "c": "VISUAL"}, {"n": "Freeze Time", "d": "Stops the day/night cycle", "c": "WORLD"}, {"n": "Fullbright", "d": "See clearly in caves and at night", "c": "VISUAL"}, {"n": "Game Rules", "d": "Every game rule in one menu: switches for on/off, number boxes for numbers", "c": "GOD"}, {"n": "God Mode", "d": "No damage (server-side)", "c": "SERVER"}, {"n": "Heal", "d": "Restore full health", "c": "SERVER"}, {"n": "Hit Particles", "d": "Purple burst when a mob or player gets hit", "c": "VISUAL"}, {"n": "Infection", "d": "Place the seed block (Crying Obsidian) and the land around it gets infected purple and black, spreading up to 100 blocks", "c": "GOD"}, {"n": "Infinite Food", "d": "You never get hungry", "c": "SERVER"}, {"n": "Info HUD", "d": "FPS, coords, ping, direction, CPS", "c": "HUD"}, {"n": "Instant Mine", "d": "Break blocks super fast", "c": "SERVER"}, {"n": "Keep Inventory", "d": "Keep your items when you die (whole world)", "c": "SERVER"}, {"n": "Keystrokes", "d": "Shows WASD + mouse presses", "c": "HUD"}, {"n": "Low Fire", "d": "Moves the fire on your screen down so you can see", "c": "VISUAL"}, {"n": "Low Health Alert", "d": "Flashing warning when your health is low", "c": "UTILITY"}, {"n": "Minimap", "d": "Lunar-style minimap - every Lunar minimap option: size, zoom (= / -), border, compass, markers, clock, biome, save as picture", "c": "HUD"}, {"n": "Mob AI Control", "d": "Mobs walk to you (pathfinding) or freeze in place - all mobs or one kind like cows", "c": "GOD"}, {"n": "Mob Aura", "d": "Fights mobs for you - priority, best weapon, crits, several mobs at once (never players)", "c": "UTILITY"}, {"n": "Mob Spawner", "d": "Spawns the chosen mob where you look (right-click to choose)", "c": "GOD"}, {"n": "Night", "d": "Set the time to night", "c": "WORLD"}, {"n": "Night Vision", "d": "Real night vision effect (server-side)", "c": "SERVER"}, {"n": "No Fall Damage", "d": "Falling never hurts", "c": "SERVER"}, {"n": "No Weather", "d": "Hides rain and thunder on your screen", "c": "VISUAL"}, {"n": "NoRender", "d": "Hides fire, pumpkin blur and nausea on your screen", "c": "VISUAL"}, {"n": "Nudge Preview", "d": "Numpad 8/2/4/6 move the preview, 9/3 up/down", "c": "BUILD"}, {"n": "Ore Miner", "d": "Mines the ore you pick around you and brings it to you (needs op / cheats)", "c": "MINERS"}, {"n": "Panic", "d": "Turns every module off at once (HUD stays on)", "c": "UTILITY"}, {"n": "Paste Here", "d": "Pastes the area from Copy Area with its corner at your feet (op servers)", "c": "BUILD"}, {"n": "Player AI", "d": "Walks like a bot (pathfinding, like Baritone) to a player, a biome or a portal", "c": "MOVEMENT"}, {"n": "Player Panel", "d": "Teleport, heal, feed, freeze or change gamemode of any player", "c": "GOD"}, {"n": "Rain", "d": "Start rain", "c": "WORLD"}, {"n": "Respawn Here", "d": "Respawn where you died", "c": "SERVER"}, {"n": "Rope", "d": "Hold a lead and right-click a boat or minecart to tie it to you - it follows you, even while you ride (needs op / cheats)", "c": "WORLD"}, {"n": "Schematic", "d": "Ghost preview of a .nbt / .schem / .litematic file from .minecraft/schematics", "c": "BUILD"}, {"n": "Screenshot Copy", "d": "Copies new screenshots (F2) to your clipboard", "c": "UTILITY"}, {"n": "Sky Color", "d": "Paints the sky a custom colour", "c": "VISUAL"}, {"n": "Speed", "d": "Faster walking + flying (server-side)", "c": "SERVER"}, {"n": "Spyglass Tools", "d": "Zoom with a spyglass, then left-click to teleport there or spawn TNT (right-click to choose)", "c": "GOD"}, {"n": "Step", "d": "Walk up full blocks without jumping", "c": "SERVER"}, {"n": "Teleport Here", "d": "Bring players or mobs to you (right-click: choose who)", "c": "GOD"}, {"n": "Time Changer", "d": "Changes how the sky looks (only for you)", "c": "VISUAL"}, {"n": "Toggle Sneak", "d": "Keeps you sneaking without holding shift", "c": "MOVEMENT"}, {"n": "Tree Feller", "d": "Chop one log, the whole tree falls", "c": "MINERS"}, {"n": "Tunneller", "d": "Digs a tunnel in front of you as you walk (singleplayer, Reliable Client servers, or op on any server)", "c": "MINERS"}, {"n": "Vein Miner", "d": "Mine one ore, the whole vein breaks", "c": "MINERS"}, {"n": "Water Walk", "d": "Float on top of water (sneak to dive)", "c": "SERVER"}, {"n": "Waypoint Manager", "d": "Add, rename, recolor, navigate to and delete waypoints", "c": "UTILITY"}, {"n": "Waypoints", "d": "Shows your saved waypoints in the world (Waypoint Manager to edit)", "c": "UTILITY"}, {"n": "World Edit", "d": "Wand: left-click corner 1, right-click corner 2, then //set stone, //replace, //walls, //copy, //paste, //undo (type //help)", "c": "GOD"}, {"n": "Zoom", "d": "Hold the Zoom key (default C) to zoom in", "c": "VISUAL"}], "rel": [{"v": "1.45", "latest": true, "title": "Faster Hoppers, Auto Craft upgrade, take filter, whole-chunk mining", "lines": ["* Renamed to Reliable Client - a toolkit for server operators, not a hack client (/reliable works as well as /slayer)", "+ Launcher: the Reliable Client mod stays off until you turn it on in Mods", "+ FPS Boost (built in, on by default): skips mobs, chests and signs hidden behind walls or far away, stops particle lag, low FPS when tabbed out", "* Launcher: tuned Java memory settings for fewer lag spikes", "+ Launcher: Reliable Client accounts - sign in with email or Google, confirm email, reset password", "+ Launcher: direct launch like Lunar - sign in with Microsoft once and Play starts Minecraft itself (needs an approved App ID)", "+ Launcher: browse and install mods, datapacks, resource packs and shaders from Modrinth and CurseForge together", "+ Multiplayer menu: Start Server button - opens your Aternos page so you can press Start", "+ Launcher: Start button on your server card - then it waits and joins you as soon as the server is online", "* Every menu before you join a world (title screen, worlds, create world, options, packs...) has the purple & black look", "+ Auto Trade (Auto): opens the villagers around you and sells to them for emeralds by itself", "+ Auto Trade: Unlimited Trades - sold-out trades are reset so you can keep trading forever", "+ Auto Book Finder (Auto): re-rolls a librarian (breaks and puts back its lectern) until it sells the book you want", "+ Minimap: every Lunar minimap option - Scale, Map Width/Height in chunks, Map Zoom, Border colour/opacity/thickness", "+ Minimap: Compass colour + shadow, Player Marker colour + size, Entity Marker opacity/size/shadow, Distant Waypoints", "+ Minimap: Clock with AM/PM or 24h, preset biome colours, Fit Text To Width, Save Map As Picture (PNG of everything explored)", "* Minimap: round by default - N/E/S/W letters around the edge, exact coordinates, day + time, biome in blue, darker at night", "* Minimap: Lunar look - real biome colours for grass, leaves and water, soft hill shading, sharper picture", "* Minimap: thin dark Lunar border, white arrow for you, red N, coordinates + facing in a dark bar", "+ Minimap: settings for Arrow or Face, Purple Border, and E/S/W letters", "+ Auto Craft: turning it on opens a crafting table anywhere (no block needed), plus a 3x3 button in your inventory", "+ Auto Shulker (Auto): puts the items you pick (gold ingots, diamonds, ores...) into a shulker in your inventory", "* Ore & Block Miner: drops never vanish any more - a full inventory drops the rest at your feet", "* Ore & Block Miner: work in singleplayer without cheats (drops worked out like a real pickaxe)", "+ Player AI (Movement): walks by itself with pathfinding like Baritone - jumps, drops, swims and digs", "+ Player AI: go to a player by name (and keep following), a biome you pick, or a Nether / Ruined / End portal", "+ Player AI: far biomes and portals are found with /locate (singleplayer or op)", "+ Slayer's Purple Gear texture pack is built in and turns on by itself (purple diamond, purple & black netherite)", "+ New Reliable Client Launcher (Windows app): press Play and it installs Fabric + Reliable Client and opens Minecraft", "+ Launcher: pick a server and Minecraft joins it as soon as it opens", "+ Multiplayer menu restyled: purple background, purple buttons, glowing outline on the picked server", "+ Multiplayer menu: Menu button and Rejoin button for the last server you played on", "+ Mob AI Control (God Powers): mobs walk to you with pathfinding, or freeze / unfreeze within 100+ blocks", "+ Mob AI Control: pick all mobs, hostile, passive, or one kind like cows", "+ New Miners category: Ore Miner, Block Miner, Excavator, Tunneller, Vein Miner, Tree Feller", "* Faster Hoppers works in singleplayer without cheats (it couldn't before)", "+ Faster Hoppers works as op on a normal server too (speeds up the hoppers near you)", "* Tunneller works in singleplayer without cheats, and as op on any server (your own server too)", "+ Ore & Block Miner safeguard: nothing within 250 blocks of your waypoints gets mined (radius 50-1000)", "+ Protected blocks get a green outline and the safe area's edge is drawn in green", "* Safeguard: chests / beds only protect their chunk near your waypoints (dungeons & villages far away can be mined) - or Everywhere / Off", "+ Ore & Block Miner safeguard: chunks with chests, beds, furnaces, crafting tables... are never mined (shown in green)", "+ Chests: ↓ Take button with a ⚙ filter - Matching (what you carry), Valuables, Ores, Food, Blocks, Gear, Like Hand", "+ Ore & Block Miner: Whole Chunks mode - mines every match in your chunk(s), bottom of the world to the top", "+ Faster Hoppers: every hopper moves items 2x, 4x or 8x faster (singleplayer & Reliable Client servers)", "+ Auto Craft: craft up to 3 items, Compress To Blocks mode, up to 10 batches per tick, stop at an amount", "+ Auto Craft: can craft 2x2 recipes without opening anything", "+ Player inventory viewer: put your own items into their inventory or ender chest (right-click = give a copy)", "* Player inventory viewer: works in singleplayer without cheats, on yourself too, and says why if the server doesn't answer"]}, {"v": "1.34", "title": "God Powers, Infection, Rope, Block X-Ray, faster Undo and Auto Build", "lines": ["+ New category: God Powers/Tools - only unlocks when you're operator (or cheats on in singleplayer)", "+ Infection: place Crying Obsidian and the land turns purple and black, spreading up to 100 blocks", "+ Infection: 4 looks, speed, depth, kills plants, infects trees, purple particles, can be undone", "* Player Panel, Mob Spawner, Teleport Here and Spyglass Tools moved to God Powers/Tools", "+ Auto Torch: places torches evenly as you walk (choose the spacing; 12 = fewest that still stop mob spawns)", "+ Auto Torch: Light Up Area mode - lights every dark spot in a radius, several torches at once (op: far spots too)", "+ Game Rules menu (God Powers): every game rule as an on/off switch or a number box, with search", "+ Player Panel: Inventory button - see a player's inventory, armour and ender chest, take or copy items (op)", "* Elytra Flight works as op (your own server): steer with W/A/S/D, Space up, Shift down, hover, auto start", "* Ore & Block Miner: up to 400 blocks/second and 96 block radius (much faster scanning)", "+ Ore & Block Miner: Fortune III, Silk Touch or your own tool's drops, straight into your inventory", "* Magnet Smooth Pull: items fly to you in an arc instead of teleport steps", "* Auto Place no longer mines concrete it didn't place itself (your concrete builds are safe)", "+ New Auto category: every Auto toggle in one place (Auto Tool, Eat, Fish, Farm, Torch, Place, Armor...)", "+ Auto Place: concrete powder into water (and mines the concrete back) - a concrete farm", "+ Auto Place: concrete goes every 2 blocks, 1 block under the water's surface, so the water stays", "+ Auto Place: plants the flower / sapling in your hand on every free spot, or fills floor holes with blocks", "+ Block Miner: Chest Minecarts & Chest Boats - breaks them and brings you the cart and all the loot", "+ Block X-Ray: Chests (normal, trapped and copper chests)", "+ Block X-Ray: End Portal Frames (shows how many already have eyes)", "* Sort Inv also sorts your hotbar (weapons, tools and food go there first)", "+ Sort button in your own inventory (E) too", "* Auto toggles never right-click crafting tables, chests, furnaces, doors... (Auto Torch, Bridge Builder, Air Place, Auto Farm)", "* Auto Eat never opens the block or villager you're looking at while it eats", "* Auto Farm harvests and replants up to 4 crops at once (setting)", "* Mob Aura hits up to 4 mobs at once by default, now also in singleplayer without cheats and on Reliable Client servers", "+ Dark Spots: shows where mobs can spawn - red = dark, yellow = only at night", "+ ESP: chest & hopper minecarts, chest boats, TNT minecarts, other boats/carts, item frames, armor stands, end crystals", "* The menu remembers where you were: page, scroll, open settings and search - even after restarting", "+ World Edit: wand (left/right-click corners) + //set, //replace, //walls, //clear, //copy, //paste, //expand, //undo", "* Death Waypoint works even when Death Coords is off", "* God Mode, Night Vision, Infinite Food and Speed come back after you die or drink milk (op)", "* Auto Armor never puts on pumpkins or heads, avoids cursed armour, ignores Curse of Binding", "* Auto Eat never wastes golden apples on hunger; eats one when your health is low (setting)", "* AutoFish starts by itself, recasts if nothing bites, swaps rods before one breaks", "* Auto Craft skips big recipes in your 2x2 inventory grid instead of failing over and over", "* Magnet no longer pulls arrows that are flying at you", "* Vein Miner: normal and deepslate ores are the same vein", "* Tree Feller: only real trees (with leaves), one wood type - your log builds are safe", "* No Mob Spawning and No Fire Spread work on servers where you're op", "+ Mob Spawner: every mob in the game, with search", "+ Auto Farm: melons, pumpkins, cocoa and sweet berries", "* Freecam: if you disconnect while in it, you're put back where you were when you rejoin", "+ Mob Aura knocks away shulker bullets before they hit you (no levitation)", "+ Mob Aura waits for shulkers to open their shell, then hits (closed = almost no damage)", "+ Rope: hold a lead and right-click a boat or minecart to tie it to you - it follows you", "+ Rope: length, pull speed, up to 10 ropes, chain mode (a train of minecarts / boats)", "+ Rope: ride a boat or minecart and the tied ones keep up with it; players inside get pulled along", "+ Rope: smooth push movement - stops at walls, minecarts stay on their rails", "+ Rope: unsticks vehicles caught behind blocks, remembers ropes after relogging, rope colours", "* Undo and Auto Build merge matching blocks into big /fill commands - way fewer commands, way faster", "* Auto Build speed now goes up to 2000 blocks/second (default 200)", "* Undo runs at full speed", "+ Block X-Ray: outlines the block you pick through walls, with count and nearest distance", "+ Block X-Ray: any ore or block type, or the block you're looking at; colours, fill and tracer lines", "* Ore Miner and Block Miner stay on until you turn them off", "* They keep searching when nothing is left nearby, and start again as you move", "* They stay on after leaving the world or restarting the game", "* Block Miner waits for you to look at a block instead of turning off"]}, {"v": "1.25", "title": "Lunar minimap, Mob Aura rework, dropdowns", "lines": ["+ Update Log page in the menu (you're reading it)", "+ Minimap rebuilt Lunar-style: rotates with you, circle or square, 4 sizes", "+ Minimap zoom with = and - (24 to 128 blocks across)", "+ Minimap N/E/S/W letters, cave mode underground, water depth, chunk grid", "+ Minimap shows your face, player faces + names, mob heads, waypoints on the edge", "+ Minimap coordinates and biome underneath", "* Minimap no longer drops your FPS", "* Every pick-one setting is now a dropdown with search", "* Mob Aura reworked: priority, mobs per hit, criticals, best weapon, never-hit list", "* Mob Aura never hits zombified piglins, villagers, golems or calm endermen", "+ Enderman Look (100 block radius, keeps your camera still)", "+ Auto Craft: pick any recipe from your recipe book", "* Magnet: bigger radius, Smooth Pull, filters, XP and arrows", "+ Block Miner (logs, dirt, sand, stone and more); Ore Miner is ores only now", "+ Spyglass Tools: teleport, TNT or lightning where you look (op)", "* Auto Armor keeps checking all the time instead of once", "- Kits removed"]}, {"v": "1.23", "title": "Big admin and building update", "lines": ["+ Chest Sort buttons: Sort, Take All, Put All, Matching, Sort Inv", "+ Schematic preview: layers, transparency, block colours, outline box", "+ Schematic Auto Build with undo (op)", "+ Player Panel, Mob Spawner, Area Tool, Excavator, Paste Area (op)", "+ Bridge Builder, Fast Place, Auto Farm, Auto Totem, Freecam", "+ Tree Feller and Vein Miner (op)", "+ Undo for big op edits (last 10)", "+ Shulker box preview in tooltips", "* Op commands are sent at a safe rate and their chat spam is hidden"]}, {"v": "1.0 - 1.22", "title": "The first versions", "lines": ["+ Purple and black click menu with search, categories and keybinds", "+ Edit HUD: move every HUD element where you want", "+ Flight with speed controls, No Fall, Boat Flight, Elytra speed keys", "+ Waypoints with colours, death points and navigation", "+ ESP for players, mobs and chests (singleplayer / op / Reliable Client servers)", "+ Auto Tool, Auto Eat, Auto Fish, Air Place, Ore Miner", "+ Teleport Here for any entity (op)", "+ Auto Smelt, Auto Armor, Magnet"]}]};
+const CATS=[['VISUAL','Visual','✦','See the game your way - only on your screen.'],['HUD','HUD','▣','Lunar-style on-screen info you can drag anywhere.'],['MOVEMENT','Movement','➤','Get around faster.'],['UTILITY','Utility','⚙','Everyday helpers that save you time.'],['AUTO','Auto','⟳','Let Reliable Client do the grinding.'],['BUILD','Build','⌂','Place, copy, paste and preview builds.'],['MINERS','Miners','⛏','Bots that dig for you - drops included.'],['WORLD','World','☀','Time, weather, difficulty and world tweaks.'],['SERVER','Server','★','Player powers that run on the server.'],['GOD','God Powers','⚡','Operator tools for running your world.']];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tags(m){const d=m.d.toLowerCase(),t=[];if(m.c==='GOD'||/needs op|cheats|\bop\b/.test(d))t.push('<span class="pill p-op">OP</span>');if(['SERVER','WORLD','MINERS','GOD'].includes(m.c)||d.includes('server'))t.push('<span class="pill p-srv">Server</span>');if(['VISUAL','HUD'].includes(m.c)&&!t.length)t.push('<span class="pill p-you">Only you see it</span>');return t.slice(0,2).join(' ')}
+let cat='ALL';
+function renderToggles(){const q=document.getElementById('q').value.trim().toLowerCase();let total=0;
+ document.getElementById('cats').innerHTML=CATS.filter(c=>cat==='ALL'||cat===c[0]).map(([k,title,icon,sub])=>{const items=DATA.mods.filter(m=>m.c===k&&(!q||(m.n+' '+m.d).toLowerCase().includes(q)));total+=items.length;if(!items.length)return'';
+  return `<div class="cat"><div class="cathead"><div class="ico">${icon}</div><div><h2>${title} <span class="dim" style="font-size:17px">· ${items.length}</span></h2><p class="dim" style="font-size:14.5px">${sub}</p></div></div><div class="tgrid">${items.map(m=>`<div class="card hov tg"><div class="row"><h3>${esc(m.n)}</h3><div>${tags(m)}</div></div><p>${esc(m.d)}</p></div>`).join('')}</div></div>`}).join('');
+ document.getElementById('empty').style.display=total?'none':'block'}
+document.getElementById('chips').innerHTML=[['ALL','All ('+DATA.mods.length+')']].concat(CATS.map(c=>[c[0],c[1]+' ('+DATA.mods.filter(m=>m.c===c[0]).length+')'])).map(([k,l])=>`<button class="chip${k==='ALL'?' on':''}" data-k="${k}">${l}</button>`).join('');
+document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.k;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));renderToggles()};
+document.getElementById('q').oninput=renderToggles;
+renderToggles();
+document.getElementById('timeline').innerHTML=DATA.rel.map((r,i)=>`<details class="ver${r.latest?' latest':''}"${i===0?' open':''}><div class="dot"></div><summary class="card" style="padding:20px 24px"><h3>Reliable Client ${esc(r.v)}</h3>${r.latest?'<span class="pill p-srv">Latest</span>':''}<span class="pill p-you">Minecraft 26.3</span><span style="flex-basis:100%;font-weight:600">${esc(r.title)}</span><span class="more">${r.lines.length} changes ▾</span></summary><ul>${r.lines.map(l=>'<li>'+esc(l.replace(/^[+*-]\s*/,''))+'</li>').join('')}</ul></details>`).join('');
+// pages
+function show(){let p=(location.hash||'#home').slice(1);if(!document.getElementById('p-'+p))p='home';
+ document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+ document.querySelectorAll('.links a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+ document.getElementById('nav').classList.remove('open');window.scrollTo({top:0});setTimeout(reveal,30)}
+addEventListener('hashchange',show);show();
+function reveal(){document.querySelectorAll('.page.on .reveal').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight-60)el.classList.add('in')})}
+addEventListener('scroll',reveal,{passive:true});
+</script>
+</body>
+</html>
