@@ -1,0 +1,62 @@
+name: Publish Public installer
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-installer-download
+  cancel-in-progress: false
+
+jobs:
+  update-download:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the download branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Publish the latest Public installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=Reliable-Client-Setup.exe
+          output="downloads/$asset"
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")"
+          tag="$(jq -er '.tag_name' <<< "$release")"
+          info="$(jq -c --arg asset "$asset" '.assets[] | select(.name == $asset)' <<< "$release")"
+          if [[ -z "$info" ]]; then
+            echo "The latest stable release has no Public installer."
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+            exit 0
+          fi
+
+          expected_size="$(jq -er '.size | select(. > 0 and . < 104857600)' <<< "$info")"
+          digest="$(jq -r '.digest // empty' <<< "$info")"
+          temp="$(mktemp)"
+          trap 'rm -f -- "$temp"' EXIT
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern "$asset" --output "$temp" --clobber -- "$tag"
+          [[ "$(wc -c < "$temp")" -eq "$expected_size" ]]
+          [[ "$(head -c 2 "$temp")" == MZ ]]
+          if [[ -n "$digest" ]]; then
+            [[ "$digest" == "sha256:$(sha256sum "$temp" | cut -d ' ' -f 1)" ]]
+          fi
+
+          mkdir -p downloads
+          install -m 0644 "$temp" "$output"
+          git add -- "$output"
+          if git diff --cached --quiet -- "$output"; then
+            echo "$output already matches $tag."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Public installer from $tag"
+          git push origin HEAD:main
