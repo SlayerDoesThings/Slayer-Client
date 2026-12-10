@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.slayer.client.servermixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "HopperSpeedMixin",
+    "MobAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

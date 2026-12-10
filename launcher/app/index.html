@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc-heads.net https://cdn.modrinth.com https://media.forgecdn.net; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<title>Slayer Client Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-accent="purple">
+<canvas id="bg"></canvas>
+
+<!-- title bar -->
+<header class="titlebar">
+  <div class="brand"><img src="../assets/icon-256.png" alt=""><span>SLAYER<b>CLIENT</b></span></div>
+  <div class="drag"></div>
+  <button id="updBtn" class="updbtn" title="Check GitHub for a newer launcher and Slayer Client">
+    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="updLabel">Updates</span>
+  </button>
+  <div class="winbtns">
+    <button id="wmin" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button id="wmax" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+    <button id="wclose" class="close" title="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+  </div>
+</header>
+
+<!-- side rail -->
+<nav class="rail">
+  <button class="nav active" data-page="home" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+  <button class="nav" data-page="servers" title="Servers">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>Servers</span></button>
+  <button class="nav" data-page="mods" title="Mods">
+    <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><span>Mods</span></button>
+  <button class="nav" data-page="news" title="Update Log">
+    <svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg><span>Updates</span></button>
+  <button class="nav" data-page="logs" title="Logs & crashes">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span>Logs</span><i class="dotbadge" id="crashBadge"></i></button>
+  <div class="grow"></div>
+  <button class="nav" data-page="settings" title="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
+</nav>
+
+<main>
+  <!-- HOME -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="ticker" id="ticker"><span class="tk-tag">NEW</span><span class="tk-text" id="tickerText"></span></div>
+        <div class="eyebrow"><span class="dot"></span><span id="eyebrow">Minecraft 26.3 &middot; Fabric</span></div>
+        <h1 class="wordmark"><span class="w1">SLAYER</span><span class="w2">CLIENT</span></h1>
+        <p class="tagline">Purple. Black. Fast. Your client, one click away.</p>
+
+        <div class="pickrow">
+          <div class="joinpick">
+            <label>Profile</label>
+            <select id="profileSelect"></select>
+          </div>
+          <div class="joinpick">
+            <label>Join server when the game opens</label>
+            <select id="joinSelect"><option value="">Don't join - main menu</option></select>
+          </div>
+        </div>
+
+        <div class="playrow">
+          <button id="play" class="play">
+            <span class="play-glow"></span>
+            <svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <span class="play-text">PLAY</span>
+          </button>
+        </div>
+
+        <div class="progress" id="progress">
+          <div class="bar"><i id="barFill"></i></div>
+          <div class="ptext" id="ptext">Ready</div>
+        </div>
+      </div>
+
+      <aside class="hero-right">
+        <div class="card player">
+          <img id="skin" alt="" class="skin">
+          <div class="pmeta">
+            <div class="card-h">You</div>
+            <b id="pname">Not signed in yet</b>
+            <span id="ptime">Play time: 0h</span>
+            <span id="plast"></span>
+          </div>
+        </div>
+
+        <div class="card srvcard">
+          <div class="card-h">Your server <em id="srvState"></em></div>
+          <div class="srvrow">
+            <img id="srvIcon" alt="" class="srvicon">
+            <div class="pmeta">
+              <b id="srvName"></b>
+              <span id="srvMotd"></span>
+            </div>
+            <button class="primary small" id="srvJoin">Join</button>
+            <button class="primary small start hidden" id="srvStart" title="Opens your Aternos page - press the big Start button there">&#9654; Start</button>
+          </div>
+          <div class="waitbar hidden" id="srvWait"><i></i><span id="srvWaitText">Waiting for the server to start...</span><button class="link" id="srvCancel">cancel</button></div>
+          <div id="srvPlayers" class="chips"></div>
+        </div>
+
+        <div class="card status">
+          <div class="card-h">Status</div>
+          <ul id="checks">
+            <li class="wait"><i></i><span>Checking...</span></li>
+          </ul>
+          <div class="btns">
+            <button id="buildBtn" class="ghost small">Build &amp; Update</button>
+            <button id="repairBtn" class="ghost small" title="Reinstall Fabric, Fabric API and Slayer Client from scratch">Repair</button>
+          </div>
+        </div>
+
+        <div class="card whatsnew">
+          <div class="card-h">What's new <em id="newsVer"></em></div>
+          <div class="newsTitle" id="newsTitle"></div>
+          <ul id="newsLines" class="lines"></ul>
+          <button class="link" data-goto="news">See every update &rarr;</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SERVERS -->
+  <section class="page" id="page-servers">
+    <div class="pagehead">
+      <h2>Servers</h2>
+      <p>Pick a server and Slayer Client joins it as soon as Minecraft opens.</p>
+    </div>
+    <div class="addserver">
+      <input id="customIp" placeholder="Server address, e.g. SlayPotatos.aternos.me" spellcheck="false">
+      <button id="customJoin" class="primary">Play &amp; Join</button>
+    </div>
+    <div id="serverList" class="grid"></div>
+  </section>
+
+  <!-- MODS -->
+  <section class="page" id="page-mods">
+    <div class="pagehead">
+      <h2>Mods</h2>
+      <p>Your mods - and mods, datapacks, resource packs and shaders from Modrinth and CurseForge for Minecraft 26.3.</p>
+      <div class="seg tabs" id="modTabs"><button data-tab="installed" class="on">Installed</button><button data-tab="browse">Browse</button></div>
+    </div>
+    <div id="tab-installed">
+      <div class="rowbtns"><button id="openMods" class="ghost small">Open mods folder</button></div>
+      <div id="modList" class="list"></div>
+    </div>
+    <div id="tab-browse" class="hidden">
+      <div class="browsebar">
+        <div class="typechips" id="types">
+          <button data-t="mod" class="on">Mods</button><button data-t="datapack">Datapacks</button><button data-t="resourcepack">Resource Packs</button><button data-t="shader">Shaders</button>
+        </div>
+        <div class="seg" id="sources"><button data-s="both" class="on">Both</button><button data-s="modrinth">Modrinth</button><button data-s="curseforge">CurseForge</button></div>
+      </div>
+      <div class="addserver wide">
+        <input id="mrQuery" placeholder="Search, e.g. Sodium, Iris, Faithful, Terralith..." spellcheck="false">
+        <select id="worldSel" class="hidden" title="Datapacks go into this world"></select>
+        <button id="mrSearch" class="primary">Search</button>
+      </div>
+      <div id="cfNote" class="note hidden">CurseForge needs a free API key: <b>console.curseforge.com</b> &rarr; sign in &rarr; <b>API Keys</b> &rarr; copy it into <b>Settings &rarr; CurseForge API key</b>. Modrinth works without one.</div>
+      <div id="mrList" class="grid mods"></div>
+      <button id="mrMore" class="ghost small hidden">Load more</button>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="page" id="page-news">
+    <div class="pagehead">
+      <h2>Update Log</h2>
+      <p>What changed in every Slayer Client version.</p>
+    </div>
+    <div id="newsAll" class="timeline"></div>
+  </section>
+
+  <!-- LOGS -->
+  <section class="page" id="page-logs">
+    <div class="pagehead">
+      <h2>Logs &amp; Crashes</h2>
+      <p>If Minecraft crashes, the report shows up here. Press "Copy for Claude" and paste it in the chat.</p>
+    </div>
+    <div class="card crashcard">
+      <div class="card-h">Newest crash report <em id="crashName">none</em></div>
+      <pre id="crashText" class="console big">No crashes - nice.</pre>
+      <div class="btns">
+        <button id="copyCrash" class="primary small">Copy for Claude</button>
+        <button class="ghost small" data-open="crash">Open crash folder</button>
+      </div>
+    </div>
+    <div class="card crashcard">
+      <div class="card-h">Game log <em>last 250 lines</em></div>
+      <pre id="logText" class="console big"></pre>
+      <div class="btns">
+        <button id="copyLog" class="ghost small">Copy log</button>
+        <button class="ghost small" data-open="logs">Open logs folder</button>
+        <button id="refreshLogs" class="ghost small">Refresh</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="page-settings">
+    <div class="pagehead">
+      <h2>Settings</h2>
+      <p>Saved straight away. RAM, mods folder and server are saved per profile.</p>
+    </div>
+    <div class="settings">
+      <h3 class="sethead">Game</h3>
+      <div class="set">
+        <div><b>Profiles</b><span>Different setups, e.g. Main, Testing, Friends SMP - each with its own RAM, mods folder and server.</span></div>
+        <div class="btns profrow"><input type="text" id="newProfile" class="repoin small" placeholder="New profile name"><button class="ghost small" id="addProfile">Add</button><button class="ghost small" id="delProfile">Delete current</button></div>
+      </div>
+      <div class="set">
+        <div><b>Memory (RAM)</b><span>How much the game may use. 4 GB is plenty for most worlds.</span></div>
+        <div class="ram"><input type="range" id="ram" min="2" max="16" step="1"><output id="ramOut">4 GB</output></div>
+      </div>
+      <div class="set">
+        <div><b>When the game starts</b><span>What the launcher does once Minecraft is open.</span></div>
+        <div class="seg" id="afterLaunch">
+          <button data-v="minimize">Minimize</button><button data-v="close">Close</button><button data-v="stay">Stay open</button>
+        </div>
+      </div>
+      <div class="set">
+        <div><b>Your server</b><span>Shown on Home with its status and who's online.</span></div>
+        <input type="text" id="serverAddr" class="repoin" spellcheck="false" placeholder="SlayPotatos.aternos.me">
+      </div>
+      <div class="set">
+        <div><b>Start Server page</b><span>Where the Start button takes you (your Aternos server page). The launcher then waits and joins you as soon as it's online.</span></div>
+        <input type="text" id="startUrl" class="repoin" spellcheck="false" placeholder="https://aternos.org/server/">
+      </div>
+      <div class="set">
+        <div><b>Join by itself when it's online</b><span>After you press Start, the launcher opens Minecraft and joins the moment the server is up.</span></div>
+        <button class="switch" id="autoJoinSwitch"></button>
+      </div>
+
+      <div class="set">
+        <div><b>CurseForge API key</b><span>Lets you browse and install from CurseForge. Free: console.curseforge.com - sign in - API Keys - copy.</span></div>
+        <input type="password" id="cfKey" class="repoin" spellcheck="false" placeholder="Paste your key">
+      </div>
+
+      <h3 class="sethead">Direct launch (like Lunar)</h3>
+      <div class="set">
+        <div><b>Start Minecraft directly</b><span>Play opens the game itself - no Minecraft Launcher. Needs your Microsoft App ID (approved by Mojang) and signing in once.</span></div>
+        <button class="switch" id="directSwitch"></button>
+      </div>
+      <div class="set">
+        <div><b>Microsoft App ID</b><span>portal.azure.com - App registrations - New (personal Microsoft accounts, "Allow public client flows" on). Then ask Mojang to approve it: aka.ms/mce-reviewappid</span></div>
+        <input type="text" id="appId" class="repoin" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000">
+      </div>
+      <div class="set">
+        <div><b>Microsoft account</b><span id="msaText">Not signed in</span></div>
+        <div class="btns"><button class="primary small" id="msaIn">Sign in</button><button class="ghost small" id="msaOut">Sign out</button></div>
+      </div>
+
+      <h3 class="sethead">Look</h3>
+      <div class="set">
+        <div><b>Accent colour</b><span>The launcher's main colour.</span></div>
+        <div class="swatches" id="accents">
+          <button data-a="purple" style="--c:#a020f0"></button><button data-a="pink" style="--c:#e0409a"></button><button data-a="blue" style="--c:#3a6ff0"></button>
+          <button data-a="cyan" style="--c:#20c8d8"></button><button data-a="green" style="--c:#30c060"></button><button data-a="red" style="--c:#e03a3a"></button><button data-a="gold" style="--c:#e0a020"></button>
+        </div>
+      </div>
+      <div class="set">
+        <div><b>Sounds</b><span>A little sound when you press Play.</span></div>
+        <button class="switch" id="soundSwitch"></button>
+      </div>
+
+      <h3 class="sethead">Folders</h3>
+      <div class="set">
+        <div><b>Minecraft folder</b><span id="mcDirText"></span></div>
+        <div class="btns"><button class="ghost small" data-open="mc">Open</button><button class="ghost small" data-pick="mc">Change</button></div>
+      </div>
+      <div class="set">
+        <div><b>Mods folder</b><span id="modsDirText"></span></div>
+        <div class="btns"><button class="ghost small" data-open="mods">Open</button><button class="ghost small" data-pick="mods">Change</button><button class="ghost small" id="resetMods">Default</button></div>
+      </div>
+      <div class="set">
+        <div><b>Slayer Client folder</b><span id="srcDirText"></span></div>
+        <div class="btns"><button class="ghost small" data-open="src">Open</button><button class="ghost small" data-pick="src">Change</button></div>
+      </div>
+      <div class="set">
+        <div><b>Slayer Client .jar</b><span id="jarText"></span></div>
+        <div class="btns"><button class="ghost small" id="pickJar">Pick .jar</button><button class="ghost small" id="clearJar">Clear</button></div>
+      </div>
+
+      <h3 class="sethead">Updates &amp; sharing</h3>
+      <div class="set">
+        <div><b>Updates</b><span id="updText">Checks GitHub every 30 minutes and tells you (Windows notification) when something new is out.</span></div>
+        <div class="btns"><button class="ghost small" id="checkUpd">Check now</button><button class="ghost small" id="openRepo">Open on GitHub</button></div>
+      </div>
+      <div class="set">
+        <div><b>GitHub repo</b><span>Where updates and friend codes come from.</span></div>
+        <input type="text" id="repo" class="repoin" spellcheck="false">
+      </div>
+      <div class="set">
+        <div><b>Share with friends</b><span>Copies the download link of the newest launcher.</span></div>
+        <button class="primary small" id="shareLink">Copy download link</button>
+      </div>
+      <div class="set column owner-only">
+        <div><b>Friend codes</b><span>Give every friend their own code. To turn one off, delete it here and update access.json in your GitHub repo.</span></div>
+        <div class="btns"><input type="text" id="friendName" class="repoin small" placeholder="Friend's name"><button class="primary small" id="newFriend">Make code</button><button class="ghost small" id="copyAccess">Copy access.json</button></div>
+        <div id="friendList" class="flist"></div>
+      </div>
+      <div class="set">
+        <div><b>Discord status</b><span>Shows "Playing Slayer Client" on your Discord profile. Needs a free Discord app ID (discord.com/developers - New Application - copy the Application ID).</span></div>
+        <input type="text" id="discordId" class="repoin" spellcheck="false" placeholder="Application ID">
+      </div>
+
+      <h3 class="sethead">Build</h3>
+      <div class="set column">
+        <div><b>Build &amp; Update</b><span>The installer is built in: this builds the newest Slayer Client and installs it (from your Slayer Client folder if you have one).</span></div>
+        <div class="buildbox">
+          <button id="buildBtn2" class="primary">Build &amp; Update</button>
+          <pre id="buildLog" class="console"></pre>
+        </div>
+      </div>
+      <div class="about" id="about"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<!-- Microsoft sign-in -->
+<div id="msaBox" class="lock hidden">
+  <div class="lockbox">
+    <img src="../assets/icon-256.png" alt="">
+    <h2>Sign in with Microsoft</h2>
+    <p>Go to <b id="msaUrl">microsoft.com/link</b> and type this code:</p>
+    <div class="bigcode" id="msaCode">----</div>
+    <div class="btns center"><button class="primary small" id="msaOpen">Copy code &amp; open page</button><button class="ghost small" id="msaCancel">Cancel</button></div>
+    <div class="lockerr" id="msaErr"><span class="spin"></span> Waiting for you to sign in...</div>
+  </div>
+</div>
+
+<!-- Play animation -->
+<div id="launchFx" class="launchfx"><div class="ring r1"></div><div class="ring r2"></div><img src="../assets/icon-256.png" alt=""><div class="lfx-text">LAUNCHING</div></div>
+
+<!-- access code (first start on a PC) -->
+<div id="lock" class="lock hidden">
+  <div class="lockbox">
+    <img src="../assets/icon-256.png" alt="">
+    <h2>Private client</h2>
+    <p>Slayer Client is only for Slayer and friends. Enter your access code to continue.</p>
+    <form id="lockForm">
+      <input id="lockCode" placeholder="Access code" autocomplete="off" spellcheck="false">
+      <button class="primary" type="submit">Unlock</button>
+    </form>
+    <div id="lockErr" class="lockerr"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

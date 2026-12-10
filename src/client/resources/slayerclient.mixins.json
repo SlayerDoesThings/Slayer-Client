@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.slayer.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AutoEatUseMixin",
+    "BoatMixin",
+    "ContainerScreenAccessor",
+    "ChatComponentMixin",
+    "FishingHookAccessor",
+    "MinecraftAccessor",
+    "ShulkerPreviewMixin",
+    "HudMixin",
+    "MouseHandlerMixin",
+    "ScreenEffectRendererMixin",
+    "SkyRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

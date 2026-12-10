@@ -1,0 +1,13 @@
+# build output & downloaded tools
+build/
+.gradle/
+.tools/
+out/
+*.log
+build-log.txt
+launcher/node_modules/
+launcher/dist/
+# private
+launcher/access-code.txt
+publish-to-github.txt
+Slayer-Client-Launcher-Setup.exe

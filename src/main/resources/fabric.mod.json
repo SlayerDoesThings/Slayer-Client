@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "slayerclient",
+  "version": "${version}",
+  "name": "Slayer-Client",
+  "description": "Purple & black utility client with a click GUI, HUD and server-side admin toggles.",
+  "authors": [
+    "Slayer"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.slayer.client.SlayerServer"
+    ],
+    "client": [
+      "dev.slayer.client.SlayerClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "slayerclient.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "slayerclient.common.mixins.json",
+      "environment": "*"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "icon": "assets/slayerclient/icon.png"
+}

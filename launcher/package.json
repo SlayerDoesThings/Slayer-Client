@@ -1,0 +1,90 @@
+{
+  "name": "slayer-client-launcher",
+  "productName": "Slayer Client Launcher",
+  "version": "0.3.0",
+  "description": "Slayer Client Launcher",
+  "author": "Slayer",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "dev.slayer.launcher",
+    "productName": "Slayer Client Launcher",
+    "executableName": "Slayer Client Launcher",
+    "artifactName": "Slayer-Client-Launcher-Setup-${version}.exe",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "launcher-core.js",
+      "launcher-extra.js",
+      "launcher-direct.js",
+      "app/**",
+      "assets/**",
+      "node_modules/@fontsource/**",
+      "node_modules/adm-zip/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Slayer-Client",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "runAfterFinish": true
+    },
+    "afterPack": "scripts/afterPack.js",
+    "extraResources": [
+      {
+        "from": "../src",
+        "to": "installer/src"
+      },
+      {
+        "from": "../gradle",
+        "to": "installer/gradle"
+      },
+      {
+        "from": "../install.ps1",
+        "to": "installer/install.ps1"
+      },
+      {
+        "from": "../build.gradle",
+        "to": "installer/build.gradle"
+      },
+      {
+        "from": "../settings.gradle",
+        "to": "installer/settings.gradle"
+      },
+      {
+        "from": "../gradle.properties",
+        "to": "installer/gradle.properties"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ]
+  },
+  "devDependencies": {
+    "electron": "38.2.0",
+    "electron-builder": "26.0.12",
+    "pe-library": "^2.0.3",
+    "resedit": "^2.0.3"
+  },
+  "dependencies": {
+    "@fontsource/chakra-petch": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "adm-zip": "^0.5.18"
+  }
+}
