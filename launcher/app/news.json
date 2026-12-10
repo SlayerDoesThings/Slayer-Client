@@ -4,7 +4,7 @@
   "title": "Faster Hoppers, Auto Craft upgrade, take filter, whole-chunk mining",
   "lines": [
    "* Renamed to Reliable Client - a toolkit for server operators, not a hack client (/reliable works as well as /slayer)",
-   "+ Two launchers: Reliable Client (public, the mod stays off until you turn it on in Mods) and Reliable Dev Client (access code)",
+   "+ Launcher: the Reliable Client mod stays off until you turn it on in Mods",
    "+ FPS Boost (built in, on by default): skips mobs, chests and signs hidden behind walls or far away, stops particle lag, low FPS when tabbed out",
    "* Launcher: tuned Java memory settings for fewer lag spikes",
    "+ Launcher: Reliable Client accounts - sign in with email or Google, confirm email, reset password",

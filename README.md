@@ -2,7 +2,7 @@
 
 A powerful toolkit for server operators and singleplayer worlds - **not a hack client**. Server features only work in singleplayer, on servers running Reliable Client, or for players with operator (OP) permission.
 
-Two launchers: **Reliable Client** (public - the mod is off until you switch it on in Mods) and **Reliable Dev Client** (needs the access code).
+The launcher installs everything for you - the Reliable Client mod stays off until you switch it on in Mods.
 
 A purple & black client with a click-GUI menu, HUD, and server-side admin toggles.
 
