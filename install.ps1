@@ -1,7 +1,7 @@
-# Slayer-Client one-click installer
+# Reliable Client one-click installer
 # Downloads Java 25 + Gradle into this folder (nothing installed system-wide),
-# builds the mod, installs Fabric Loader for 26.3, and puts Slayer-Client + Fabric API in your mods folder.
-# -FromLauncher: run by the Slayer-Client Launcher (no "press Enter" waits, doesn't close/open the Minecraft Launcher)
+# builds the mod, installs Fabric Loader for 26.3, and puts Reliable Client + Fabric API in your mods folder.
+# -FromLauncher: run by the Reliable Client Launcher (no "press Enter" waits, doesn't close/open the Minecraft Launcher)
 param([switch]$FromLauncher, [string]$ModsDir = '')
 
 $ErrorActionPreference = 'Stop'
@@ -25,7 +25,7 @@ function Fail($msg) {
 }
 
 Write-Host "=====================================" -ForegroundColor Magenta
-Write-Host "        SLAYER-CLIENT INSTALLER      " -ForegroundColor Magenta
+Write-Host "        RELIABLE CLIENT INSTALLER      " -ForegroundColor Magenta
 Write-Host "=====================================" -ForegroundColor Magenta
 
 # ---------- Minecraft Launcher: find / close / open ----------
@@ -111,8 +111,8 @@ if (-not (Test-Path (Join-Path $Gradle 'bin\gradle.bat'))) {
 }
 Ok "Gradle ready"
 
-# ---------- 3. Build Slayer-Client ----------
-Step "Building Slayer-Client (first time downloads Minecraft 26.3 + Fabric, takes a few minutes)..."
+# ---------- 3. Build Reliable Client ----------
+Step "Building Reliable Client (first time downloads Minecraft 26.3 + Fabric, takes a few minutes)..."
 $log = Join-Path $Root 'build-log.txt'
 Push-Location $Root
 $gradleBat = Join-Path $Gradle 'bin\gradle.bat'
@@ -154,8 +154,8 @@ Get-ChildItem (Join-Path $env:USERPROFILE '.gradle\caches\modules-2\files-2.1\ne
 if ($code -ne 0) {
     Fail "Build failed. Send Claude the file build-log.txt (in the Slayer-Client folder) and it will fix the code."
 }
-$Jar = Get-Item (Join-Path $Root "build\libs\Slayer-Client-$BuildVer.jar") -ErrorAction SilentlyContinue
-if (-not $Jar) { Fail "Build finished but Slayer-Client-$BuildVer.jar was not found in build\libs." }
+$Jar = Get-Item (Join-Path $Root "build\libs\Reliable-Client-$BuildVer.jar") -ErrorAction SilentlyContinue
+if (-not $Jar) { Fail "Build finished but Reliable-Client-$BuildVer.jar was not found in build\libs." }
 Set-Content $hashFile $srcHash
 Ok "Built $($Jar.Name)"
 
@@ -175,9 +175,9 @@ Ok "Fabric Loader installed (launcher profile: fabric-loader-$McVer)"
 # ---------- 5. Mods folder ----------
 Step "Copying mods into $Mods ..."
 New-Item -ItemType Directory -Force -Path $Mods | Out-Null
-# Remove every old Slayer-Client jar (any version / name spelling)
+# Remove every old Reliable Client jar (any version / name spelling)
 $oldJars = @(Get-ChildItem $Mods -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match '^(slayer[-_ ]?client).*\.jar$' })
+    Where-Object { $_.Name -match '^((slayer|reliable)[-_ ]?client).*\.jar(\.disabled)?$' })
 while ($true) {
     $stuck = @()
     foreach ($o in $oldJars) {
@@ -187,16 +187,16 @@ while ($true) {
         }
     }
     if ($stuck.Count -eq 0) { break }
-    if ($FromLauncher) { Fail "Minecraft is still running with the old Slayer-Client - close the game and try again." }
+    if ($FromLauncher) { Fail "Minecraft is still running with the old Reliable Client - close the game and try again." }
     Write-Host ""
-    Write-Host "   Minecraft is still running and is using the old Slayer-Client." -ForegroundColor Yellow
+    Write-Host "   Minecraft is still running and is using the old Reliable Client." -ForegroundColor Yellow
     Write-Host "   Close Minecraft completely, then press Enter to continue." -ForegroundColor Yellow
     Read-Host | Out-Null
     $oldJars = $stuck
 }
 Copy-Item $Jar.FullName $Mods -Force
 $installed = Join-Path $Mods $Jar.Name
-if ((Get-FileHash $installed).Hash -ne (Get-FileHash $Jar.FullName).Hash) { Fail "Copying the new Slayer-Client into mods failed." }
+if ((Get-FileHash $installed).Hash -ne (Get-FileHash $Jar.FullName).Hash) { Fail "Copying the new Reliable Client into mods failed." }
 Ok "Installed $($Jar.Name)"
 
 $existingApi = Get-ChildItem $Mods -Filter 'fabric-api-*.jar' -ErrorAction SilentlyContinue
@@ -206,7 +206,7 @@ if ($apiFor263) {
 } else {
     try {
         $url = 'https://api.modrinth.com/v2/project/fabric-api/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.3%22%5D'
-        $versions = Invoke-RestMethod $url -Headers @{ 'User-Agent' = 'Slayer-Client-Installer/1.0' }
+        $versions = Invoke-RestMethod $url -Headers @{ 'User-Agent' = 'Reliable-Client-Installer/1.0' }
         $file = ($versions | Select-Object -First 1).files | Where-Object { $_.primary } | Select-Object -First 1
         if (-not $file) { $file = ($versions | Select-Object -First 1).files | Select-Object -First 1 }
         Invoke-WebRequest $file.url -OutFile (Join-Path $Mods $file.filename)
@@ -230,16 +230,16 @@ Write-Host "=====================================" -ForegroundColor Magenta
 
 # ---------- 5b. Publish new versions to GitHub (only on the PC that has publish-to-github.txt) ----------
 # The first time it asks you to sign in to GitHub once (a code + your browser). After that every new
-# Slayer Client version (v1.43, v1.44, ...) is put on GitHub as a Release by itself, with the update log as notes.
+# Reliable Client version (v1.43, v1.44, ...) is put on GitHub as a Release by itself, with the update log as notes.
 $PublishFile = Join-Path $Root 'publish-to-github.txt'
 if (Test-Path $PublishFile) {
     try {
         $Repo = (Get-Content $PublishFile -Raw).Trim()
-        Step "Publishing Slayer Client $BuildVer to GitHub ($Repo)..."
+        Step "Publishing Reliable Client $BuildVer to GitHub ($Repo)..."
         $GhDir = Join-Path $Tools 'gh'
         $Gh = Join-Path $GhDir 'bin\gh.exe'
         if (-not (Test-Path $Gh)) {
-            $rel = Invoke-RestMethod 'https://api.github.com/repos/cli/cli/releases/latest' -Headers @{ 'User-Agent' = 'Slayer-Client-Installer' }
+            $rel = Invoke-RestMethod 'https://api.github.com/repos/cli/cli/releases/latest' -Headers @{ 'User-Agent' = 'Reliable-Client-Installer' }
             $asset = $rel.assets | Where-Object { $_.name -match 'windows_amd64\.zip$' } | Select-Object -First 1
             $zip = Join-Path $Tools 'gh.zip'
             Invoke-WebRequest $asset.browser_download_url -OutFile $zip
@@ -251,7 +251,7 @@ if (Test-Path $PublishFile) {
         & $Gh auth status *> $null
         if ($LASTEXITCODE -ne 0) {
             if ($FromLauncher) {
-                Write-Host "   Not signed in to GitHub yet - run INSTALL Slayer-Client.bat once to sign in, then new versions go up by themselves." -ForegroundColor Yellow
+                Write-Host "   Not signed in to GitHub yet - run INSTALL Reliable-Client.bat once to sign in, then new versions go up by themselves." -ForegroundColor Yellow
             } else {
                 Write-Host "   Sign in to GitHub once (a code shows here, your browser opens):" -ForegroundColor Yellow
                 & $Gh auth login --hostname github.com --git-protocol https --web --scopes repo
@@ -262,36 +262,39 @@ if (Test-Path $PublishFile) {
             # an empty repo can't have releases: give it a README first
             & $Gh api "repos/$Repo/commits?per_page=1" *> $null
             if ($LASTEXITCODE -ne 0) {
-                $readme = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("# Slayer Client`n`nDownload the newest version from [Releases](https://github.com/$Repo/releases).`n"))
+                $readme = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("# Reliable Client`n`nDownload the newest version from [Releases](https://github.com/$Repo/releases).`n"))
                 & $Gh api -X PUT "repos/$Repo/contents/README.md" -f message="Add README" -f content=$readme *> $null
             }
             # release notes = the update log's newest entry
             $ul = Get-Content (Join-Path $Root 'src\client\java\dev\slayer\client\gui\UpdateLog.java') -Raw
             $m = [regex]::Match($ul, 'new Entry\(NEXT,\s*"((?:[^"\\]|\\.)*)",\s*List\.of\((.*?)\)\)', 'Singleline')
-            $notes = "## Slayer Client $BuildVer`n"
+            $notes = "## Reliable Client $BuildVer`n"
             if ($m.Success) {
                 $notes += [regex]::Unescape($m.Groups[1].Value) + "`n`n"
                 foreach ($l in [regex]::Matches($m.Groups[2].Value, '"((?:[^"\\]|\\.)*)"')) { $notes += "- " + [regex]::Unescape($l.Groups[1].Value) + "`n" }
             }
-            $notes += "`nInstall: get **Slayer-Client-Launcher-Setup.exe** from the newest launcher release, or put this jar in your mods folder."
+            $notes += "`nInstall: get **Reliable-Client-Setup.exe** from the newest launcher release, or put this jar in your mods folder."
             $notesFile = Join-Path $Tools 'release-notes.md'
             [IO.File]::WriteAllText($notesFile, $notes)
             & $Gh release view "v$BuildVer" --repo $Repo *> $null
             if ($LASTEXITCODE -ne 0) {
-                & $Gh release create "v$BuildVer" $Jar.FullName --repo $Repo --title "Slayer Client $BuildVer" --notes-file $notesFile --latest
-                if ($LASTEXITCODE -eq 0) { Ok "Put Slayer Client $BuildVer on GitHub" } else { Write-Host "   GitHub didn't take the release (see above)." -ForegroundColor Yellow }
+                & $Gh release create "v$BuildVer" $Jar.FullName --repo $Repo --title "Reliable Client $BuildVer" --notes-file $notesFile --latest
+                if ($LASTEXITCODE -eq 0) { Ok "Put Reliable Client $BuildVer on GitHub" } else { Write-Host "   GitHub didn't take the release (see above)." -ForegroundColor Yellow }
             } else {
-                Ok "Slayer Client $BuildVer is already on GitHub"
+                Ok "Reliable Client $BuildVer is already on GitHub"
             }
             # a new launcher setup next to this script: put it up too (tag launcher-vX.Y.Z)
-            $setup = Join-Path $Root 'Slayer-Client-Launcher-Setup.exe'
+            # new launcher setups next to this script: put them up too (tag launcher-vX.Y.Z, both editions in one release)
             $pkg = Join-Path $Root 'launcher\package.json'
-            if ((Test-Path $setup) -and (Test-Path $pkg)) {
+            $setups = @('Reliable-Client-Setup.exe', 'Reliable-Dev-Client-Setup.exe') | ForEach-Object { Join-Path $Root $_ } | Where-Object { Test-Path $_ }
+            if ($setups.Count -gt 0 -and (Test-Path $pkg)) {
                 $lv = (Get-Content $pkg -Raw | ConvertFrom-Json).version
                 & $Gh release view "launcher-v$lv" --repo $Repo *> $null
                 if ($LASTEXITCODE -ne 0) {
-                    & $Gh release create "launcher-v$lv" $setup --repo $Repo --title "Slayer Client Launcher $lv" --notes "Download **Slayer-Client-Launcher-Setup.exe**, run it, enter your access code, press PLAY." --latest=false
-                    if ($LASTEXITCODE -eq 0) { Ok "Put Slayer Client Launcher $lv on GitHub" }
+                    & $Gh release create "launcher-v$lv" @setups --repo $Repo --title "Reliable Client Launcher $lv" --notes "**Reliable-Client-Setup.exe** - the launcher for everyone.`n`nRun it, press PLAY. Reliable Client is a toolkit for server operators and singleplayer - its server features only work where you're OP." --latest=false
+                    if ($LASTEXITCODE -eq 0) { Ok "Put Reliable Client Launcher $lv on GitHub" }
+                } else {
+                    & $Gh release upload "launcher-v$lv" @setups --repo $Repo --clobber *> $null
                 }
             }
         }

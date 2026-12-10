@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Admin and building tools. All of them work in singleplayer (cheats on), on Slayer servers
+ * Admin and building tools. All of them work in singleplayer (cheats on), on Reliable Client servers
  * and on servers where you're op, because they use normal Minecraft commands.
  */
 public final class AdminTools {

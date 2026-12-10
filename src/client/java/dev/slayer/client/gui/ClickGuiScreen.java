@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Slayer-Client menu (Right Shift).
+ * Reliable Client menu (Right Shift).
  * One window that scales to your screen: categories on the left, module cards on the right,
  * settings open in a drawer. Type to search, scroll with the mouse wheel.
  */
@@ -220,7 +220,7 @@ public class ClickGuiScreen extends Screen {
 	private void drawHeader(GuiGraphicsExtractor g, int x0, int y0) {
 		g.fillGradient(x0, y0, x0 + ww, y0 + HEADER_H, 0xFF2A0A4A, 0xFF12061F);
 		g.fill(x0, y0 + HEADER_H - 1, x0 + ww, y0 + HEADER_H, Theme.PURPLE_DARK);
-		String title = "SLAYER-CLIENT";
+		String title = "RELIABLE CLIENT";
 		int tx = x0 + 10, ty = y0 + 9;
 		for (int i = 0; i < title.length(); i++) {
 			String ch = String.valueOf(title.charAt(i));
@@ -299,7 +299,7 @@ public class ClickGuiScreen extends Screen {
 			status = "\u25cf Singleplayer";
 			col = 0xFF7CFF9A;
 		} else if (SlayerClient.serverHasMod) {
-			status = "\u25cf Slayer server";
+			status = "\u25cf Reliable Client server";
 			col = 0xFF7CFF9A;
 		} else if (SlayerClient.isOperator()) {
 			status = "\u25cf Server (op)";
@@ -399,10 +399,10 @@ public class ClickGuiScreen extends Screen {
 		g.fill(x, barY, x + 2, barY + barH, Theme.PURPLE);
 	}
 
-	/** Every key Slayer-Client uses, grouped. */
+	/** Every key Reliable Client uses, grouped. */
 	private List<KeyRow> keyRows() {
 		List<KeyRow> rows = new ArrayList<>();
-		rows.add(new KeyRow("General", "Open Slayer-Client menu", SlayerClient.menuKey));
+		rows.add(new KeyRow("General", "Open Reliable Client menu", SlayerClient.menuKey));
 		rows.add(new KeyRow("General", "Zoom (hold)", SlayerClient.zoomKey));
 		rows.add(new KeyRow("General", "Minimap zoom in", SlayerClient.minimapZoomIn));
 		rows.add(new KeyRow("General", "Minimap zoom out", SlayerClient.minimapZoomOut));
@@ -556,7 +556,7 @@ public class ClickGuiScreen extends Screen {
 		if (m.isLocked()) {
 			String lockMsg = m.category == dev.slayer.client.module.Category.GOD
 					? "\u00a76\u26a1 God Power: needs operator (or cheats on in singleplayer)."
-					: "\u00a76Needs singleplayer or a Slayer-Client server.";
+					: "\u00a76Needs singleplayer or a Reliable Client server.";
 			int lh = font.split(Component.literal(lockMsg), w - 14).size() * font.lineHeight;
 			g.textWithWordWrap(font, Component.literal(lockMsg), x0 + 8, y, w - 14, 0xFFFFB86B);
 			y += lh + 4;

@@ -1,8 +1,8 @@
 {
   "name": "slayer-client-launcher",
-  "productName": "Slayer Client Launcher",
-  "version": "0.3.0",
-  "description": "Slayer Client Launcher",
+  "productName": "Reliable Client",
+  "version": "0.4.0",
+  "description": "Reliable Client - a toolkit for server operators",
   "author": "Slayer",
   "main": "main.js",
   "scripts": {
@@ -11,8 +11,8 @@
   },
   "build": {
     "appId": "dev.slayer.launcher",
-    "productName": "Slayer Client Launcher",
-    "executableName": "Slayer Client Launcher",
+    "productName": "Reliable Client",
+    "executableName": "Reliable Client",
     "artifactName": "Slayer-Client-Launcher-Setup-${version}.exe",
     "directories": {
       "output": "dist"
@@ -23,10 +23,12 @@
       "launcher-core.js",
       "launcher-extra.js",
       "launcher-direct.js",
+      "launcher-auth.js",
       "app/**",
       "assets/**",
       "node_modules/@fontsource/**",
-      "node_modules/adm-zip/**"
+      "node_modules/adm-zip/**",
+      "app/edition.json"
     ],
     "win": {
       "target": "nsis",

@@ -22,11 +22,12 @@ import net.minecraft.world.effect.MobEffects;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Every toggle in Slayer-Client lives here. */
+/** Every toggle in Reliable Client lives here. */
 public final class Modules {
 	public static final List<Module> ALL = new ArrayList<>();
 
 	// ---------------- VISUAL ----------------
+	public static final FpsBoost FPS_BOOST = reg(new FpsBoost());
 	public static final Fullbright FULLBRIGHT = reg(new Fullbright());
 	public static final Zoom ZOOM = reg(new Zoom());
 	public static final NoWeather NO_WEATHER = reg(new NoWeather());
@@ -55,7 +56,7 @@ public final class Modules {
 	public static final Simple SCROLL_ZOOM = reg(new Simple("scroll_zoom", "Scroll Zoom", "Scroll the mouse wheel while zooming to zoom more/less", Category.MOVEMENT, true));
 
 	// ---------------- HUD ----------------
-	public static final Simple WATERMARK = reg(new Simple("watermark", "Watermark", "Shows the Slayer-Client logo in the corner", Category.HUD, true));
+	public static final Simple WATERMARK = reg(new Simple("watermark", "Watermark", "Shows the Reliable Client logo in the corner", Category.HUD, true));
 	public static final Simple MODULE_LIST = reg(new Simple("module_list", "Module List", "Lists your enabled modules on the right", Category.HUD, true));
 	public static final InfoHud INFO_HUD = reg(new InfoHud());
 	public static final Keystrokes KEYSTROKES = reg(new Keystrokes());
@@ -200,7 +201,7 @@ public final class Modules {
 		return m;
 	}
 
-	/** The server says a job finished (sent by Slayer-Client servers). */
+	/** The server says a job finished (sent by Reliable Client servers). */
 	public static void onJobDone(String kind, int count) {
 		switch (kind) {
 			case "mine" -> {
@@ -621,7 +622,7 @@ public final class Modules {
 		}
 	}
 
-	/** Fly a boat: steer with your view, Space climbs, Ctrl drops. Singleplayer / Slayer servers only. */
+	/** Fly a boat: steer with your view, Space climbs, Ctrl drops. Singleplayer / Reliable Client servers only. */
 	public static class BoatFlight extends Module {
 		public final SliderSetting speed = add(new SliderSetting("Speed", 1.0, 0.2, 3.0, 0.1));
 		public final SliderSetting vertical = add(new SliderSetting("Up/Down Speed", 0.5, 0.1, 1.5, 0.1));
@@ -1029,7 +1030,7 @@ public final class Modules {
 		private int lastSize = -1;
 
 		Tunneller() {
-			super("tunneller", "Tunneller", "Digs a tunnel in front of you as you walk (singleplayer, Slayer servers, or op on any server)", Category.BUILD);
+			super("tunneller", "Tunneller", "Digs a tunnel in front of you as you walk (singleplayer, Reliable Client servers, or op on any server)", Category.BUILD);
 			this.persistent = false;
 			this.serverSide = true;
 			this.opOn = new String[0]; // op on a normal server: digs with commands
@@ -1526,7 +1527,7 @@ public final class Modules {
 		@Override
 		public void onEnable(Minecraft mc) {
 			mine.clear();
-			// with op / cheats everything runs from your game; otherwise the Slayer server's own magnet
+			// with op / cheats everything runs from your game; otherwise the Reliable Client server's own magnet
 			clientMode = SlayerClient.isOperator();
 			if (!clientMode) super.onEnable(mc);
 		}
@@ -1704,7 +1705,7 @@ public final class Modules {
 		return c;
 	}
 
-	/** Faster Hoppers (singleplayer + Slayer servers: needs Slayer-Client on the server side). */
+	/** Faster Hoppers (singleplayer + Reliable Client servers: needs Reliable Client on the server side). */
 	public static class HopperSpeed extends Module {
 		public final ModeSetting speed = add(ModeSetting.of("Speed", "4x", "2x", "8x (every tick)"));
 		private int lastSent = -1;
@@ -1715,7 +1716,7 @@ public final class Modules {
 		private int opTick;
 
 		HopperSpeed() {
-			super("faster_hoppers", "Faster Hoppers", "Hoppers move items 2x, 4x or 8x faster - singleplayer & Slayer servers: every hopper; op on a normal server: the hoppers near you", Category.WORLD);
+			super("faster_hoppers", "Faster Hoppers", "Hoppers move items 2x, 4x or 8x faster - singleplayer & Reliable Client servers: every hopper; op on a normal server: the hoppers near you", Category.WORLD);
 			this.persistent = false;
 			this.serverSide = true;
 			this.opOn = new String[0]; // op on a normal server: speeds up the hoppers near you with commands
@@ -1729,7 +1730,7 @@ public final class Modules {
 			};
 		}
 
-		/** Singleplayer: set it straight on your own world (works without cheats). Otherwise the Slayer server command. */
+		/** Singleplayer: set it straight on your own world (works without cheats). Otherwise the Reliable Client server command. */
 		private boolean apply(Minecraft mc, int m) {
 			if (mc.getSingleplayerServer() != null) {
 				dev.slayer.client.ServerFeatures.hopperSpeed = m;

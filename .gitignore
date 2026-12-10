@@ -11,3 +11,9 @@ launcher/dist/
 launcher/access-code.txt
 publish-to-github.txt
 Slayer-Client-Launcher-Setup.exe
+launcher/node_modules/
+launcher/dist/
+build/
+.gradle/
+*.whl
+launcher/app/auth-config.json

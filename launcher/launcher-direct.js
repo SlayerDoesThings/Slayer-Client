@@ -342,7 +342,7 @@ async function launch(o) {
     primary_jar_name: path.basename(files.classpath[files.classpath.length - 1]),
   };
   const jvm = [
-    `-Xmx${o.ramGb}G`, `-Xms${Math.min(2, o.ramGb)}G`, '-XX:+UseG1GC', '-XX:+UnlockExperimentalVMOptions', '-XX:G1NewSizePercent=20', '-XX:MaxGCPauseMillis=50',
+    `-Xmx${o.ramGb}G`, `-Xms${Math.min(2, o.ramGb)}G`, '-XX:+UseG1GC', '-XX:+UnlockExperimentalVMOptions', '-XX:G1NewSizePercent=20', '-XX:G1ReservePercent=20', '-XX:MaxGCPauseMillis=50', '-XX:G1HeapRegionSize=32M', '-XX:+ParallelRefProcEnabled', '-XX:+DisableExplicitGC',
     ...(o.extraJvm || []),
     ...(files.logArg ? [files.logArg] : []),
     ...collectArgs(version.arguments.jvm, vars, features),

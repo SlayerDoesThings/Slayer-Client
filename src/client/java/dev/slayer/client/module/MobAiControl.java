@@ -24,7 +24,7 @@ import java.util.UUID;
  * - Follow Me: the chosen mobs stop doing their own thing and walk to you with real pathfinding.
  * - Freeze Mobs: the chosen mobs stand completely still; turning it off unfreezes them.
  * Pick all mobs, hostile, passive, or one kind (cow, zombie...).
- * Singleplayer + Slayer servers use the game's real mob AI; on a normal server (op) it uses commands
+ * Singleplayer + Reliable Client servers use the game's real mob AI; on a normal server (op) it uses commands
  * (freeze works the same, follow pulls them straight to you without pathfinding).
  */
 public class MobAiControl extends Module {

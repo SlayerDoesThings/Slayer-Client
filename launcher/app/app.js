@@ -1,4 +1,4 @@
-/* Slayer Client Launcher - page logic */
+/* Reliable Client Launcher - page logic */
 const S = window.slayer;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -107,9 +107,10 @@ async function refreshStatus() {
   if (!st.mcDirOk) rows.push(['bad', 'Minecraft not found', 'start it once first']);
   rows.push(st.fabric ? ['ok', 'Fabric Loader', st.fabric.replace('fabric-loader-', '').replace('-' + '26.3', '')] : ['warn', 'Fabric Loader', 'installs on Play']);
   rows.push(st.fabricApi ? ['ok', 'Fabric API', 'ready'] : ['warn', 'Fabric API', 'installs on Play']);
-  if (st.installed && !st.updateReady) rows.push(['ok', 'Slayer Client', st.installed]);
-  else if (st.updateReady) rows.push(['warn', 'Slayer Client', (st.installed || 'none') + ' → ' + st.available]);
-  else rows.push(['warn', 'Slayer Client', 'builds on Play']);
+  if (settings.modEnabled === false) rows.push(['warn', 'Reliable Client mod', 'off - turn on in Mods']);
+  else if (st.installed && !st.updateReady) rows.push(['ok', 'Reliable Client', st.installed]);
+  else if (st.updateReady) rows.push(['warn', 'Reliable Client', (st.installed || 'none') + ' → ' + st.available]);
+  else rows.push(['warn', 'Reliable Client', 'builds on Play']);
   rows.push(st.launcherFound ? ['ok', 'Minecraft Launcher', 'found'] : ['bad', 'Minecraft Launcher', 'not found']);
   if (upd) {
     if (!upd.ok) rows.push(['warn', 'Updates', 'couldn\'t check']);
@@ -117,7 +118,7 @@ async function refreshStatus() {
     else rows.push(['ok', 'Updates', 'up to date']);
   }
   $('#checks').innerHTML = rows.map(([c, a, b]) => `<li class="${c}"><i></i><span>${esc(a)}</span><small>${esc(b)}</small></li>`).join('');
-  $('#eyebrow').textContent = 'Minecraft 26.3 · Fabric' + (st.installed ? ' · Slayer Client ' + st.installed : '');
+  $('#eyebrow').textContent = 'Minecraft 26.3 · Fabric' + (st.installed ? ' · Reliable Client ' + st.installed : '');
   return st;
 }
 
@@ -165,7 +166,7 @@ async function doPlay(server) {
   if (r.ok) {
     launchFx();
     setProgress(100, r.direct ? 'Minecraft is starting - it opens in a moment' + (server ? ' and joins ' + server : '')
-      : 'Press PLAY in the Minecraft Launcher - the Slayer Client profile is selected' + (server ? ' (joins ' + server + ')' : ''), 'good');
+      : 'Press PLAY in the Minecraft Launcher - the Reliable Client profile is selected' + (server ? ' (joins ' + server + ')' : ''), 'good');
   } else {
     setProgress(0, r.error, 'err');
     toast(r.error, true);
@@ -177,13 +178,13 @@ playBtn.onclick = () => doPlay();
 async function doBuild() {
   $('#buildLog').textContent = '';
   [$('#buildBtn'), $('#buildBtn2')].forEach((b) => (b.disabled = true));
-  setProgress(10, 'Building Slayer Client (first time takes a few minutes)...');
-  toast('Building Slayer Client - the log is in Settings');
+  setProgress(10, 'Building Reliable Client (first time takes a few minutes)...');
+  toast('Building Reliable Client - the log is in Settings');
   const r = await S.build();
   [$('#buildBtn'), $('#buildBtn2')].forEach((b) => (b.disabled = false));
   if (r.ok) {
-    setProgress(100, 'Slayer Client ' + (r.version || '') + ' is built and installed', 'good');
-    toast('Slayer Client ' + (r.version || '') + ' installed');
+    setProgress(100, 'Reliable Client ' + (r.version || '') + ' is built and installed', 'good');
+    toast('Reliable Client ' + (r.version || '') + ' installed');
   } else {
     setProgress(0, r.error, 'err');
     toast(r.error, true);
@@ -199,11 +200,11 @@ function paintUpdates() {
   const b = $('#updBtn');
   const parts = [];
   if (upd && upd.ok && upd.launcher) parts.push('launcher ' + upd.launcher.version);
-  if (upd && upd.ok && upd.mod) parts.push('Slayer Client ' + upd.mod.version);
+  if (upd && upd.ok && upd.mod) parts.push('Reliable Client ' + upd.mod.version);
   b.classList.toggle('ready', parts.length > 0);
   $('#updLabel').textContent = parts.length ? 'Update ready' : 'Updates';
   b.title = parts.length ? 'New: ' + parts.join(' + ') : 'Check GitHub for updates';
-  $('#updText').textContent = !upd ? 'Checks GitHub for a new launcher and a new Slayer Client.'
+  $('#updText').textContent = !upd ? 'Checks GitHub for a new launcher and a new Reliable Client.'
     : !upd.ok ? upd.error
     : parts.length ? 'New on GitHub: ' + parts.join(' + ') + '. Press Update at the top.'
     : 'Everything is up to date' + (upd.latestTag ? ' (newest release: ' + upd.latestTag + ')' : ' (no releases on GitHub yet)') + '.';
@@ -229,7 +230,7 @@ async function runUpdate() {
       $('#updLabel').textContent = 'Updating...';
       const r = await S.updateMod();
       if (!r.ok) return toast(r.error, true);
-      if (r.version) { setProgress(100, 'Slayer Client ' + r.version + ' installed from GitHub', 'good'); toast('Slayer Client ' + r.version + ' installed'); }
+      if (r.version) { setProgress(100, 'Reliable Client ' + r.version + ' installed from GitHub', 'good'); toast('Reliable Client ' + r.version + ' installed'); }
     }
     if (upd.launcher) {
       const r = await S.updateLauncher(); // closes and reopens the launcher
@@ -299,9 +300,10 @@ async function loadMods(list) {
   list = list || (await S.mods());
   const box = $('#modList');
   if (!list.length) {
-    box.innerHTML = '<div class="empty">No mods yet - press Play and Slayer Client + Fabric API get installed.</div>';
+    box.innerHTML = '<div class="empty">No mods yet - press Play and Reliable Client + Fabric API get installed.</div>';
     return;
   }
+  list = list.filter((m) => !m.client); // the Reliable Client mod has its own card with a switch
   box.innerHTML = list.map((m) => `
     <div class="mod ${m.enabled ? '' : 'off'}">
       <div class="mi">${MOD_ICON}</div>
@@ -325,7 +327,7 @@ function paintSettings() {
   $('#modsDirText').textContent = settings.modsDirShown + (settings.modsDir ? '' : '  (default - made for you if it\'s missing)');
   $('#srcDirText').textContent = settings.sourceDir + '  (if this folder is missing, the launcher uses its built-in copy)';
   $('#repo').value = settings.repo || '';
-  $('#jarText').textContent = settings.customJar || 'For friends: pick the Slayer Client .jar you were sent (skips building).';
+  $('#jarText').textContent = settings.customJar || 'For friends: pick the Reliable Client .jar you were sent (skips building).';
   document.body.dataset.accent = settings.accent || 'purple';
   document.body.classList.toggle('owner', !!settings.owner);
   $$('#accents button').forEach((b) => b.classList.toggle('on', b.dataset.a === (settings.accent || 'purple')));
@@ -335,6 +337,9 @@ function paintSettings() {
   $('#cfKey').value = settings.cfKey || '';
   $('#directSwitch').classList.toggle('on', settings.directLaunch !== false);
   $('#appId').value = settings.appId || '';
+  $('#authApiKey').value = settings.authApiKey || '';
+  $('#googleClientId').value = settings.googleClientId || '';
+  $('#googleClientSecret').value = settings.googleClientSecret || '';
   $('#msaText').textContent = settings.signedIn ? 'Signed in as ' + (settings.msaName || '?') : (settings.appId ? 'Not signed in' : 'Paste your App ID first');
   $('#autoJoinSwitch').classList.toggle('on', settings.autoJoin !== false);
   $('#discordId').value = settings.discordId || '';
@@ -415,7 +420,7 @@ async function loadPlayer() {
   }
   const st = settings.stats || {};
   $('#ptime').textContent = 'Play time: ' + fmtTime(st.totalMs || 0) + (st.sessions ? ' \u00b7 ' + st.sessions + ' sessions' : '');
-  $('#plast').textContent = st.lastPlayed ? 'Last played ' + ago(st.lastPlayed) : 'Not played with Slayer Client yet';
+  $('#plast').textContent = st.lastPlayed ? 'Last played ' + ago(st.lastPlayed) : 'Not played with Reliable Client yet';
 }
 
 async function loadServerCard() {
@@ -507,7 +512,7 @@ async function loadLogs() {
 $('#copyCrash').onclick = async () => {
   const l = await S.logs();
   if (!l.crash) return toast('No crash report to copy');
-  S.copy('Slayer Client crashed. Crash report (' + l.crash.name + '):\n\n' + l.crash.text.slice(0, 20000));
+  S.copy('Reliable Client crashed. Crash report (' + l.crash.name + '):\n\n' + l.crash.text.slice(0, 20000));
   toast('Copied - paste it in the chat with Claude');
 };
 $('#copyLog').onclick = () => { S.copy($('#logText').textContent); toast('Log copied'); };
@@ -518,7 +523,7 @@ $('#repairBtn').onclick = async () => {
   setProgress(5, 'Repairing...');
   const r = await S.repair();
   $('#repairBtn').disabled = false;
-  if (r.ok) { setProgress(100, 'Repaired - Fabric, Fabric API and Slayer Client are freshly installed', 'good'); toast('Repaired'); }
+  if (r.ok) { setProgress(100, 'Repaired - Fabric, Fabric API and Reliable Client are freshly installed', 'good'); toast('Repaired'); }
   else { setProgress(0, r.error, 'err'); toast(r.error, true); }
   refreshStatus();
 };
@@ -624,6 +629,105 @@ $('#serverAddr').onchange = async (e) => { await patch({ serverAddress: e.target
 $('#startUrl').onchange = (e) => patch({ startUrl: e.target.value.trim() });
 $('#directSwitch').onclick = () => patch({ directLaunch: settings.directLaunch === false });
 $('#appId').onchange = (e) => patch({ appId: e.target.value.trim() });
+$('#authApiKey').onchange = (e) => patch({ authApiKey: e.target.value.trim() }).then(paintAccount);
+$('#googleClientId').onchange = (e) => patch({ googleClientId: e.target.value.trim() }).then(paintAccount);
+$('#googleClientSecret').onchange = (e) => patch({ googleClientSecret: e.target.value.trim() }).then(paintAccount);
+
+// ------------------------------------------------------------ Reliable Client account (email or Google)
+let rcState = { configured: false, google: false, user: null };
+let acctMode = 'signin';
+
+async function paintAccount() {
+  rcState = await S.rc.state();
+  const u = rcState.user;
+  const chip = $('#acctChip');
+  chip.classList.toggle('hidden', !rcState.configured);
+  chip.classList.toggle('warn', !!u && !u.verified);
+  $('#acctName').textContent = u ? u.name || u.email : 'Sign in';
+  const av = $('#acctAv');
+  av.style.backgroundImage = u && u.photo ? `url("${u.photo.replace(/"/g, '')}")` : '';
+  av.textContent = u && !u.photo ? (u.name || u.email || '?')[0].toUpperCase() : '';
+  $('#rcText').textContent = !rcState.configured ? 'Accounts aren\'t switched on in this build yet'
+    : u ? `Signed in as ${u.email}${u.provider === 'google' ? ' (Google)' : ''}${u.verified ? '' : ' - email not confirmed yet, check your inbox'}` : 'Not signed in';
+  $('#rcOpen').style.display = u ? 'none' : '';
+  $('#rcOpen').disabled = !rcState.configured;
+  $('#rcOut').style.display = u ? '' : 'none';
+  $('#rcVerify').style.display = u && !u.verified ? '' : 'none';
+  $('#rcDel').disabled = !u;
+  $('#gBtn').classList.toggle('off', !rcState.google);
+  $('#gBtn').title = rcState.google ? '' : 'Google sign-in needs a Google OAuth client ID in Settings';
+  return rcState;
+}
+
+function acctSetMode(m) {
+  acctMode = m;
+  const box = $('.acctbox');
+  box.classList.toggle('signup', m === 'signup');
+  $('#acctTitle').textContent = m === 'signup' ? 'Create your account' : 'Sign in';
+  $('#acctGo').textContent = m === 'signup' ? 'Create account' : 'Sign in';
+  $('#acctPass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+  $('#acctSwap').innerHTML = m === 'signup' ? 'Have an account? <b>Sign in</b>' : 'New here? <b>Create an account</b>';
+  $('#acctForgot').style.visibility = m === 'signup' ? 'hidden' : '';
+  acctMsg('');
+}
+const acctMsg = (t, ok) => { const e = $('#acctErr'); e.textContent = t; e.classList.toggle('ok', !!ok); };
+
+let acctDone = null;
+function openAccount(mode) {
+  acctSetMode(mode || 'signin');
+  $('#acct').classList.remove('hidden');
+  setTimeout(() => $('#acctEmail').focus(), 50);
+  return new Promise((r) => { acctDone = r; });
+}
+function closeAccount() {
+  $('#acct').classList.add('hidden');
+  S.rc.cancelGoogle();
+  paintAccount();
+  if (acctDone) { acctDone(); acctDone = null; }
+}
+async function acctResult(r, okText) {
+  if (!r.ok) {
+    acctMsg(r.error || 'Something went wrong');
+    const box = $('.acctbox');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    return;
+  }
+  acctMsg(okText || 'Signed in', true);
+  await paintAccount();
+  setTimeout(closeAccount, 600);
+}
+$('#acctSwap').onclick = () => acctSetMode(acctMode === 'signup' ? 'signin' : 'signup');
+$('#acctForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $('#acctEmail').value, pass = $('#acctPass').value;
+  acctMsg(acctMode === 'signup' ? 'Creating your account...' : 'Signing in...', true);
+  if (acctMode === 'signup') acctResult(await S.rc.signUp(email, pass, $('#acctNameIn').value), 'Account made - we sent you an email to confirm it');
+  else acctResult(await S.rc.signIn(email, pass));
+};
+$('#gBtn').onclick = async () => {
+  acctMsg('Finish signing in with Google in your browser...', true);
+  acctResult(await S.rc.google(), 'Signed in with Google');
+};
+$('#acctForgot').onclick = async () => {
+  const r = await S.rc.reset($('#acctEmail').value);
+  r.ok ? acctMsg('Sent - check your email for a reset link', true) : acctMsg(r.error);
+};
+$('#acctSkip').onclick = () => { S.rc.skip(); closeAccount(); };
+$('#acctChip').onclick = () => (rcState.user ? (go('settings'), $('#rcText').scrollIntoView({ block: 'center', behavior: 'smooth' })) : openAccount());
+$('#rcOpen').onclick = () => openAccount();
+$('#rcOut').onclick = async () => { await S.rc.signOut(); paintAccount(); };
+$('#rcVerify').onclick = async () => {
+  const r = await S.rc.verify();
+  $('#rcText').textContent = r.ok ? 'Confirmation email sent - click the link, then come back' : r.error;
+  if (r.ok) setTimeout(async () => { await S.rc.recheck(); paintAccount(); }, 30000);
+};
+$('#rcDel').onclick = async () => {
+  if (!confirm('Delete your Reliable Client account for good?')) return;
+  const r = await S.rc.remove();
+  if (!r.ok) $('#rcText').textContent = r.error + (/sign in again|recent/i.test(r.error) ? '' : '');
+  paintAccount();
+};
+
 let msaUrl = '';
 async function msaSignIn() {
   const r = await S.msaStart();
@@ -700,15 +804,39 @@ async function backgroundCheck() {
   const key = (u.launcher ? u.launcher.version : '') + '|' + (u.mod ? u.mod.version : '');
   if (key === notifiedFor) return;
   notifiedFor = key;
-  S.notify('Slayer Client update', [u.launcher && 'Launcher ' + u.launcher.version, u.mod && 'Slayer Client ' + u.mod.version].filter(Boolean).join(' + ') + ' is out - open the launcher and press Update');
+  S.notify('Reliable Client update', [u.launcher && 'Launcher ' + u.launcher.version, u.mod && 'Reliable Client ' + u.mod.version].filter(Boolean).join(' + ') + ' is out - open the launcher and press Update');
 }
 
+// the Reliable Client mod on/off (Public: off until you turn it on)
+function paintModCard() {
+  const on = settings.modEnabled !== false;
+  $('#modSwitch').classList.toggle('on', on);
+  $('#modTag').textContent = on ? 'ON' : 'OFF';
+  $('#modTag').classList.toggle('offtag', !on);
+}
+$('#modSwitch').onclick = async () => {
+  const on = settings.modEnabled === false;
+  const r = await S.setMod(on);
+  if (!r.ok) return toast(r.error, true);
+  settings = await S.getSettings();
+  paintModCard();
+  refreshStatus();
+  toast(on ? 'Reliable Client mod is ON - it loads next time you play' : 'Reliable Client mod is OFF - Minecraft starts with just Fabric');
+};
+
 (async function init() {
-  await accessCheck();
-  const info = await S.info();
+  const info0 = await S.info();
+  document.body.dataset.edition = info0.edition;
+  document.title = info0.product;
+  if (info0.edition !== 'dev') $('#lock').remove();
+  else await accessCheck();
+  const info = info0;
   settings = await S.getSettings();
   paintSettings();
-  $('#about').textContent = `Slayer Client Launcher ${info.version} · Minecraft ${info.mc} · You sign in with your Microsoft account in the Minecraft Launcher - this launcher never sees your password.`;
+  paintModCard();
+  const rs = await paintAccount();
+  if (rs.configured && !rs.user && !rs.skipped) await openAccount();
+  $('#about').textContent = `${info.product} ${info.version} · Minecraft ${info.mc} · You sign in with your Microsoft account in the Minecraft Launcher - this launcher never sees your password.`;
   await Promise.all([loadNews(), loadServers()]);
   const st = await refreshStatus();
   if (st.gameRunning) setProgress(100, 'Minecraft is running', 'good');

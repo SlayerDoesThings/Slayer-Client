@@ -36,7 +36,7 @@ import java.util.UUID;
 
 /** Server-side toggles: Magnet, Auto Smelt, Vein Miner, Tree Feller, Infinite Food, Respawn Here + the client handshake. */
 public final class ServerFeatures {
-	/** Sent to players who have Slayer-Client so their menu knows this server supports the server panels. */
+	/** Sent to players who have Reliable Client so their menu knows this server supports the server panels. */
 	public record Hello() implements CustomPacketPayload {
 		public static final Type<Hello> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SlayerServer.MOD_ID, "hello"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Hello> CODEC = StreamCodec.unit(new Hello());
@@ -59,7 +59,7 @@ public final class ServerFeatures {
 		}
 	}
 
-	/** Sends JobDone if the player has Slayer-Client, otherwise a chat message. Returns nothing. */
+	/** Sends JobDone if the player has Reliable Client, otherwise a chat message. Returns nothing. */
 	public static void jobDone(ServerPlayer p, String kind, int count, String fallback) {
 		if (ServerPlayNetworking.canSend(p, JobDone.TYPE)) ServerPlayNetworking.send(p, new JobDone(kind, count));
 		else p.sendSystemMessage(net.minecraft.network.chat.Component.literal(fallback));

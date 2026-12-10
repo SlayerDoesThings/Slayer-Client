@@ -18,7 +18,7 @@ public class HudMixin {
 		if (Modules.NO_RENDER.hidePumpkin() && texture.getPath().contains("pumpkin")) ci.cancel();
 	}
 
-	/** Custom Crosshair: hide the vanilla one (ours is drawn by the Slayer HUD). */
+	/** Custom Crosshair: hide the vanilla one (ours is drawn by the Reliable HUD). */
 	@Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true, require = 0)
 	private void slayer$hideCrosshair(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
 		if (Modules.CROSSHAIR.isEnabled()) ci.cancel();

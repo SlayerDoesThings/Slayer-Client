@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * Block X-Ray: outlines every block of the type you pick, seen through walls.
- * Same rule as ESP: singleplayer, Slayer servers and servers where you're op.
+ * Same rule as ESP: singleplayer, Reliable Client servers and servers where you're op.
  */
 public class BlockXray extends Module {
 	static final String LOOK = "Block I'm Looking At";

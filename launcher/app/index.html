@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc-heads.net https://cdn.modrinth.com https://media.forgecdn.net; style-src 'self' 'unsafe-inline'; font-src 'self'">
-<title>Slayer Client Launcher</title>
+<title>Reliable Client Launcher</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-accent="purple">
@@ -11,9 +11,10 @@
 
 <!-- title bar -->
 <header class="titlebar">
-  <div class="brand"><img src="../assets/icon-256.png" alt=""><span>SLAYER<b>CLIENT</b></span></div>
+  <div class="brand"><img src="../assets/icon-256.png" alt=""><span>RELIABLE<b>CLIENT</b></span><em class="devtag dev-only">DEV</em></div>
   <div class="drag"></div>
-  <button id="updBtn" class="updbtn" title="Check GitHub for a newer launcher and Slayer Client">
+  <button id="acctChip" class="acctchip hidden" title="Your Reliable Client account"><i id="acctAv"></i><span id="acctName">Sign in</span></button>
+  <button id="updBtn" class="updbtn" title="Check GitHub for a newer launcher and Reliable Client">
     <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="updLabel">Updates</span>
   </button>
   <div class="winbtns">
@@ -47,7 +48,7 @@
       <div class="hero-left">
         <div class="ticker" id="ticker"><span class="tk-tag">NEW</span><span class="tk-text" id="tickerText"></span></div>
         <div class="eyebrow"><span class="dot"></span><span id="eyebrow">Minecraft 26.3 &middot; Fabric</span></div>
-        <h1 class="wordmark"><span class="w1">SLAYER</span><span class="w2">CLIENT</span></h1>
+        <h1 class="wordmark"><span class="w1">RELIABLE</span><span class="w2">CLIENT</span></h1>
         <p class="tagline">Purple. Black. Fast. Your client, one click away.</p>
 
         <div class="pickrow">
@@ -108,7 +109,7 @@
           </ul>
           <div class="btns">
             <button id="buildBtn" class="ghost small">Build &amp; Update</button>
-            <button id="repairBtn" class="ghost small" title="Reinstall Fabric, Fabric API and Slayer Client from scratch">Repair</button>
+            <button id="repairBtn" class="ghost small" title="Reinstall Fabric, Fabric API and Reliable Client from scratch">Repair</button>
           </div>
         </div>
 
@@ -126,7 +127,7 @@
   <section class="page" id="page-servers">
     <div class="pagehead">
       <h2>Servers</h2>
-      <p>Pick a server and Slayer Client joins it as soon as Minecraft opens.</p>
+      <p>Pick a server and Reliable Client joins it as soon as Minecraft opens.</p>
     </div>
     <div class="addserver">
       <input id="customIp" placeholder="Server address, e.g. SlayPotatos.aternos.me" spellcheck="false">
@@ -143,6 +144,16 @@
       <div class="seg tabs" id="modTabs"><button data-tab="installed" class="on">Installed</button><button data-tab="browse">Browse</button></div>
     </div>
     <div id="tab-installed">
+      <div class="card modcard">
+        <img src="../assets/icon-256.png" alt="">
+        <div class="meta">
+          <b>Reliable Client mod <span class="tag" id="modTag">OFF</span></b>
+          <p>A powerful toolkit for <b>server operators</b> and singleplayer - not a hack client. Commands at your fingertips: world editing, game rules,
+            teleporting, mob control, building and mining helpers, player inventory tools, a minimap and HUD. Server features only work in singleplayer,
+            on servers that run Reliable Client, or when you're OP.</p>
+        </div>
+        <button class="switch" id="modSwitch" title="Turn the Reliable Client mod on or off"></button>
+      </div>
       <div class="rowbtns"><button id="openMods" class="ghost small">Open mods folder</button></div>
       <div id="modList" class="list"></div>
     </div>
@@ -168,7 +179,7 @@
   <section class="page" id="page-news">
     <div class="pagehead">
       <h2>Update Log</h2>
-      <p>What changed in every Slayer Client version.</p>
+      <p>What changed in every Reliable Client version.</p>
     </div>
     <div id="newsAll" class="timeline"></div>
   </section>
@@ -238,6 +249,24 @@
         <input type="password" id="cfKey" class="repoin" spellcheck="false" placeholder="Paste your key">
       </div>
 
+      <h3 class="sethead">Reliable Client account</h3>
+      <div class="set">
+        <div><b>Account</b><span id="rcText">Not signed in</span></div>
+        <div class="btns"><button class="primary small" id="rcOpen">Sign in</button><button class="ghost small" id="rcVerify">Resend email</button><button class="ghost small" id="rcOut">Sign out</button></div>
+      </div>
+      <div class="set">
+        <div><b>Delete account</b><span>Removes your Reliable Client account for good. Your Minecraft account is not touched.</span></div>
+        <button class="ghost small danger" id="rcDel">Delete</button>
+      </div>
+      <div class="set dev-only">
+        <div><b>Firebase Web API key</b><span>console.firebase.google.com - new project - Authentication - turn on Email/Password and Google. Project settings - Web API key.</span></div>
+        <input type="text" id="authApiKey" class="repoin" spellcheck="false" placeholder="AIza...">
+      </div>
+      <div class="set dev-only">
+        <div><b>Google OAuth client</b><span>console.cloud.google.com - same project - Credentials - Create OAuth client ID - Desktop app. Paste the ID and secret.</span></div>
+        <div class="btns col"><input type="text" id="googleClientId" class="repoin" spellcheck="false" placeholder="....apps.googleusercontent.com"><input type="password" id="googleClientSecret" class="repoin" spellcheck="false" placeholder="Client secret (GOCSPX-...)"></div>
+      </div>
+
       <h3 class="sethead">Direct launch (like Lunar)</h3>
       <div class="set">
         <div><b>Start Minecraft directly</b><span>Play opens the game itself - no Minecraft Launcher. Needs your Microsoft App ID (approved by Mojang) and signing in once.</span></div>
@@ -275,11 +304,11 @@
         <div class="btns"><button class="ghost small" data-open="mods">Open</button><button class="ghost small" data-pick="mods">Change</button><button class="ghost small" id="resetMods">Default</button></div>
       </div>
       <div class="set">
-        <div><b>Slayer Client folder</b><span id="srcDirText"></span></div>
+        <div><b>Reliable Client folder</b><span id="srcDirText"></span></div>
         <div class="btns"><button class="ghost small" data-open="src">Open</button><button class="ghost small" data-pick="src">Change</button></div>
       </div>
       <div class="set">
-        <div><b>Slayer Client .jar</b><span id="jarText"></span></div>
+        <div><b>Reliable Client .jar</b><span id="jarText"></span></div>
         <div class="btns"><button class="ghost small" id="pickJar">Pick .jar</button><button class="ghost small" id="clearJar">Clear</button></div>
       </div>
 
@@ -302,13 +331,13 @@
         <div id="friendList" class="flist"></div>
       </div>
       <div class="set">
-        <div><b>Discord status</b><span>Shows "Playing Slayer Client" on your Discord profile. Needs a free Discord app ID (discord.com/developers - New Application - copy the Application ID).</span></div>
+        <div><b>Discord status</b><span>Shows "Playing Reliable Client" on your Discord profile. Needs a free Discord app ID (discord.com/developers - New Application - copy the Application ID).</span></div>
         <input type="text" id="discordId" class="repoin" spellcheck="false" placeholder="Application ID">
       </div>
 
       <h3 class="sethead">Build</h3>
       <div class="set column">
-        <div><b>Build &amp; Update</b><span>The installer is built in: this builds the newest Slayer Client and installs it (from your Slayer Client folder if you have one).</span></div>
+        <div><b>Build &amp; Update</b><span>The installer is built in: this builds the newest Reliable Client and installs it (from your Reliable Client folder if you have one).</span></div>
         <div class="buildbox">
           <button id="buildBtn2" class="primary">Build &amp; Update</button>
           <pre id="buildLog" class="console"></pre>
@@ -341,12 +370,33 @@
   <div class="lockbox">
     <img src="../assets/icon-256.png" alt="">
     <h2>Private client</h2>
-    <p>Slayer Client is only for Slayer and friends. Enter your access code to continue.</p>
+    <p>Reliable Dev Client is only for Slayer and friends. Enter your access code to continue.</p>
     <form id="lockForm">
       <input id="lockCode" placeholder="Access code" autocomplete="off" spellcheck="false">
       <button class="primary" type="submit">Unlock</button>
     </form>
     <div id="lockErr" class="lockerr"></div>
+  </div>
+</div>
+<div id="acct" class="lock hidden">
+  <div class="lockbox acctbox">
+    <img src="../assets/icon-256.png" alt="">
+    <h2 id="acctTitle">Sign in</h2>
+    <p id="acctSub">Your Reliable Client account keeps your settings, friends and profile with you.</p>
+    <button class="gbtn" id="gBtn" type="button"><svg class="g" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
+    <div class="or"><span>or use email</span></div>
+    <form id="acctForm">
+      <input id="acctNameIn" class="signup-only" placeholder="Name (shown to friends)" autocomplete="nickname" maxlength="32">
+      <input id="acctEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="acctPass" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="primary" id="acctGo" type="submit">Sign in</button>
+    </form>
+    <div id="acctErr" class="lockerr"></div>
+    <div class="acctlinks">
+      <a id="acctSwap">New here? <b>Create an account</b></a>
+      <a id="acctForgot">Forgot password?</a>
+    </div>
+    <a id="acctSkip" class="acctskip">Not now</a>
   </div>
 </div>
 <script src="app.js"></script>

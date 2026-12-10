@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One toggle in the Slayer-Client menu. */
+/** One toggle in the Reliable Client menu. */
 public abstract class Module {
 	public final String id;
 	public final String name;
@@ -16,14 +16,14 @@ public abstract class Module {
 	public Category category;
 	public final List<Setting> settings = new ArrayList<>();
 
-	/** Optional key you can bind in Options > Controls > Slayer-Client. */
+	/** Optional key you can bind in Options > Controls > Reliable Client. */
 	public KeyMapping toggleKey;
 
 	/** One-shot buttons (Heal, Feed) run once and never stay on. */
 	protected boolean action = false;
 	/** Saved to the config file and restored next launch. */
 	protected boolean persistent = true;
-	/** Needs Slayer-Client on the server (always fine in singleplayer). */
+	/** Needs Reliable Client on the server (always fine in singleplayer). */
 	protected boolean serverSide = false;
 
 	private boolean enabled;
@@ -56,8 +56,8 @@ public abstract class Module {
 		return serverSide;
 	}
 
-	/** True when this is a server feature and the current server doesn't have Slayer-Client. */
-	/** Vanilla operator commands used on servers without Slayer-Client (null = none). */
+	/** True when this is a server feature and the current server doesn't have Reliable Client. */
+	/** Vanilla operator commands used on servers without Reliable Client (null = none). */
 	protected String[] opOn, opOff;
 
 	public boolean isLocked() {
@@ -66,7 +66,7 @@ public abstract class Module {
 		return serverSide && !dev.slayer.client.SlayerClient.serverFeaturesAllowed() && !(opOn != null && dev.slayer.client.SlayerClient.isOperator());
 	}
 
-	/** Use vanilla operator commands instead of Slayer-Client's own server code. */
+	/** Use vanilla operator commands instead of Reliable Client's own server code. */
 	public boolean opMode() {
 		return opOn != null && !dev.slayer.client.SlayerClient.serverFeaturesAllowed() && dev.slayer.client.SlayerClient.isOperator();
 	}
@@ -85,7 +85,7 @@ public abstract class Module {
 			return;
 		}
 		if (on && isLocked()) {
-			dev.slayer.client.SlayerClient.chat("\u00a7c" + name + " only works in singleplayer, on servers with Slayer-Client, or (for some toggles) on servers where you are an operator.");
+			dev.slayer.client.SlayerClient.chat("\u00a7c" + name + " only works in singleplayer, on servers with Reliable Client, or (for some toggles) on servers where you are an operator.");
 			return;
 		}
 		if (action) {

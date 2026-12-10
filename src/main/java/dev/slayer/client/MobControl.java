@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Mob AI Control (server side, used in singleplayer directly and on Slayer servers by command):
+ * Mob AI Control (server side, used in singleplayer directly and on Reliable Client servers by command):
  * - Follow: the mobs' own walking / attacking is switched off and they pathfind to you.
  * - Freeze: the mobs' AI is turned off (they stand still), unfreeze turns it back on.
  * Filter: "all", "hostile", "passive" or an entity id like "cow" / "minecraft:cow".

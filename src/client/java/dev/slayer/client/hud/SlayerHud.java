@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws every Slayer-Client HUD element.
+ * Draws every Reliable Client HUD element.
  * Each element draws itself at (0,0) and returns its size; HudLayout decides where it goes
  * and how big it is. The HUD editor uses the same code with preview content.
  */
@@ -137,7 +137,7 @@ public final class SlayerHud {
 	// =====================================================================
 
 	private static int[] watermark(GuiGraphicsExtractor g, Font font, boolean bg) {
-		String a = "Slayer", b = "-Client", v = " v" + SlayerClient.VERSION;
+		String a = "Reliable", b = " Client", v = " v" + SlayerClient.VERSION;
 		int bw = font.width(a + b + v) + 12, bh = 16;
 		if (bg) g.fill(0, 0, bw, bh, Theme.alpha(Theme.BLACK, 0xD0));
 		g.fill(0, 0, 2, bh, Theme.pulse(2f));

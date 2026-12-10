@@ -10,7 +10,7 @@ const { spawn, execFile } = require('child_process');
 const MC_VERSION = '26.3';
 const FALLBACK_LOADER = '0.20.1';
 const PROFILE_KEY = 'slayer-client';
-const UA = { 'User-Agent': 'Slayer-Client-Launcher/0.1' };
+const UA = { 'User-Agent': 'Reliable-Client-Launcher/0.4' };
 
 // ---------------------------------------------------------------- built-in installer
 // The launcher carries its own copy of the Slayer-Client installer + code (resources/installer).
@@ -35,7 +35,7 @@ async function copyDir(from, to) {
 async function installerDir(s) {
   if (exists(path.join(s.sourceDir, 'install.ps1'))) return s.sourceDir;
   if (!dirs.bundled || !exists(path.join(dirs.bundled, 'install.ps1'))) {
-    throw new Error('No Slayer Client installer found - reinstall the launcher or set the Slayer Client folder in Settings.');
+    throw new Error('No Reliable Client installer found - reinstall the launcher or set the Reliable Client folder in Settings.');
   }
   const stampFile = path.join(dirs.work, '.bundle-stamp');
   const stamp = String(fs.statSync(path.join(dirs.bundled, 'install.ps1')).mtimeMs) + ':' + (await fsp.readFile(path.join(dirs.bundled, 'gradle.properties'), 'utf8')).length;
@@ -91,10 +91,29 @@ function saveSettings(app, s) {
 
 const exists = (p) => fs.existsSync(p);
 
-/** "Slayer-Client-1.36.jar" -> [1, 36] */
+/** "Reliable-Client-1.43.jar" (or the old "Slayer-Client-1.36.jar", or ".jar.disabled") -> [1, 43] */
 function jarVersion(name) {
-  const m = /^slayer[-_ ]?client-?([\d.]+)\.jar$/i.exec(name);
+  const m = /^(?:slayer|reliable)[-_ ]?client-?([\d.]+)\.jar(?:\.disabled)?$/i.exec(name);
   return m ? m[1].split('.').map((n) => parseInt(n, 10) || 0) : null;
+}
+
+// ---------------------------------------------------------------- edition (Dev = with access code, Public = for everyone)
+let EDITION = 'public';
+function setEdition(e) {
+  EDITION = e === 'dev' ? 'dev' : 'public';
+}
+
+/** Public edition: the Reliable Client mod stays off until you switch it on. Renames the jar to .jar / .jar.disabled. */
+async function applyModToggle(s) {
+  const dir = modsDir(s);
+  if (!exists(dir)) return;
+  const on = s.modEnabled !== false;
+  for (const f of fs.readdirSync(dir)) {
+    if (!jarVersion(f)) continue;
+    const off = /\.disabled$/i.test(f);
+    if (on && off) await fsp.rename(path.join(dir, f), path.join(dir, f.replace(/\.disabled$/i, '')));
+    if (!on && !off) await fsp.rename(path.join(dir, f), path.join(dir, f + '.disabled'));
+  }
 }
 
 function cmpVer(a, b) {
@@ -268,7 +287,7 @@ async function play(s, progress, iconDataUrl, onLine, opts = {}) {
   progress('api', 50, 'Fabric API ready');
 
   // 3. Slayer-Client (nothing to install yet -> build it with the built-in installer)
-  progress('client', 55, 'Checking Slayer Client...');
+  progress('client', 55, 'Checking Reliable Client...');
   let inst = installedSlayerJar(s);
   let avail = availableSlayerJar(s);
   if (!inst && !avail) {
@@ -276,30 +295,33 @@ async function play(s, progress, iconDataUrl, onLine, opts = {}) {
     try {
       const u = await checkUpdates(s, '0.0.0');
       if (u.mod) {
-        progress('client', 56, 'Downloading Slayer Client ' + u.mod.version + ' from GitHub...');
-        await downloadMod(u.mod, (p) => progress('client', 56 + Math.round(p * 10), 'Downloading Slayer Client ' + u.mod.version + '... ' + Math.round(p * 100) + '%'));
+        progress('client', 56, 'Downloading Reliable Client ' + u.mod.version + ' from GitHub...');
+        await downloadMod(u.mod, (p) => progress('client', 56 + Math.round(p * 10), 'Downloading Reliable Client ' + u.mod.version + '... ' + Math.round(p * 100) + '%'));
         avail = availableSlayerJar(s);
       }
     } catch { /* offline or no release yet - build instead */ }
   }
   if (!inst && !avail) {
-    progress('client', 56, 'Building Slayer Client for the first time (a few minutes)...');
+    progress('client', 56, 'Building Reliable Client for the first time (a few minutes)...');
     await build(s, onLine || (() => {}));
     inst = installedSlayerJar(s);
     avail = availableSlayerJar(s);
   }
   if (avail && (!inst || cmpVer(avail.v, inst.v) > 0)) {
-    if (await gameRunning()) throw new Error('Close Minecraft first - it\'s using the old Slayer Client.');
+    if (await gameRunning()) throw new Error('Close Minecraft first - it\'s using the old Reliable Client.');
     for (const f of fs.readdirSync(mods)) {
       if (jarVersion(f)) await fsp.rm(path.join(mods, f), { force: true });
     }
     await fsp.copyFile(avail.file, path.join(mods, path.basename(avail.file)));
-    progress('client', 70, 'Installed Slayer Client ' + verText(avail.v));
+    progress('client', 70, 'Installed Reliable Client ' + verText(avail.v));
   } else if (!inst) {
-    throw new Error('Slayer Client couldn\'t be built. Look at the log in Settings, or pick a Slayer Client .jar there.');
+    throw new Error('Reliable Client couldn\'t be built. Look at the log in Settings, or pick a Reliable Client .jar there.');
   } else {
-    progress('client', 70, 'Slayer Client ' + verText(inst.v) + ' is up to date');
+    progress('client', 70, 'Reliable Client ' + verText(inst.v) + ' is up to date');
   }
+
+  // the Reliable Client mod on or off (Public edition: off until you switch it on in Mods)
+  await applyModToggle(s);
 
   // 4. Quick join (the mod reads this at the title screen and joins the server)
   const qj = path.join(s.mcDir, 'config', 'slayer-client-quickjoin.txt');
@@ -311,7 +333,7 @@ async function play(s, progress, iconDataUrl, onLine, opts = {}) {
     (s.startUrl || 'https://aternos.org/server/') + '\n' + (s.serverAddress || ''));
 
   // 5. Launcher profile, selected
-  progress('profile', 80, 'Selecting the Slayer Client profile...');
+  progress('profile', 80, 'Selecting the Reliable Client profile...');
   await writeProfile(s, versionId, iconDataUrl);
 
   if (opts.launch === false) {
@@ -323,7 +345,7 @@ async function play(s, progress, iconDataUrl, onLine, opts = {}) {
   await closeLauncher();
   const opened = await openLauncher();
   if (!opened) throw new Error('Couldn\'t find the Minecraft Launcher. Open it yourself and pick "Slayer-Client".');
-  progress('launch', 100, 'Press PLAY in the Minecraft Launcher - Slayer Client is selected');
+  progress('launch', 100, 'Press PLAY in the Minecraft Launcher - Reliable Client is selected');
   return { versionId };
 }
 
@@ -350,11 +372,11 @@ async function writeProfile(s, versionId, iconDataUrl) {
     const old = data.profiles[PROFILE_KEY] || {};
     data.profiles[PROFILE_KEY] = {
       ...old,
-      name: 'Slayer-Client',
+      name: EDITION === 'dev' ? 'Reliable Dev Client' : 'Reliable Client',
       type: 'custom',
       lastVersionId: versionId,
       icon: iconDataUrl || old.icon || 'Furnace',
-      javaArgs: extraMods + `-Xmx${s.ramGb}G -Xms${Math.min(2, s.ramGb)}G -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:MaxGCPauseMillis=50`,
+      javaArgs: extraMods + `-Xmx${s.ramGb}G -Xms${Math.min(2, s.ramGb)}G -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M -XX:+ParallelRefProcEnabled -XX:+DisableExplicitGC`,
       created: old.created || now,
       lastUsed: now, // newest = the one the launcher has selected
     };
@@ -442,7 +464,7 @@ async function build(s, onLine) {
     });
     p.stdout.on('data', feed);
     p.stderr.on('data', feed);
-    p.on('close', (code) => (code === 0 ? resolve(okVer) : reject(new Error('Build failed - see the log (build-log.txt in the Slayer Client folder).'))));
+    p.on('close', (code) => (code === 0 ? resolve(okVer) : reject(new Error('Build failed - see the log (build-log.txt in the Reliable Client folder).'))));
   });
 }
 
@@ -465,7 +487,8 @@ async function checkUpdates(s, appVersion) {
   // newest launcher setup in any release
   // launcher releases are tagged launcher-v0.2.0 (mod releases are v1.37), so a new mod never looks like a new launcher
   for (const rel of releases) {
-    const a = rel.assets.find((x) => /launcher.*setup.*\.exe$/i.test(x.name));
+    const want = EDITION === 'dev' ? /^Reliable-Dev-Client-Setup.*\.exe$/i : /^Reliable-Client-Setup.*\.exe$/i;
+    const a = rel.assets.find((x) => want.test(x.name));
     if (!a || !/^launcher-v/i.test(rel.tag_name)) continue;
     if (cmpVer(semver(rel.tag_name), semver(appVersion)) > 0) {
       out.launcher = { version: rel.tag_name.replace(/^(launcher-)?v/i, ''), url: a.browser_download_url, name: a.name, size: a.size, notes: rel.body || '' };
@@ -518,11 +541,12 @@ async function downloadMod(mod, onProgress) {
 async function installNewestMod(s) {
   const avail = availableSlayerJar(s);
   if (!avail) return null;
-  if (await gameRunning()) throw new Error('Close Minecraft first - it\'s using the old Slayer Client.');
+  if (await gameRunning()) throw new Error('Close Minecraft first - it\'s using the old Reliable Client.');
   const mods = modsDir(s);
   await fsp.mkdir(mods, { recursive: true });
   for (const f of fs.readdirSync(mods)) if (jarVersion(f)) await fsp.rm(path.join(mods, f), { force: true });
   await fsp.copyFile(avail.file, path.join(mods, path.basename(avail.file)));
+  await applyModToggle(s);
   return verText(avail.v);
 }
 
@@ -586,7 +610,7 @@ function listMods(s) {
     .filter((f) => /\.jar(\.disabled)?$/i.test(f))
     .map((f) => {
       const st = fs.statSync(path.join(dir, f));
-      return { file: f, name: f.replace(/\.disabled$/i, ''), enabled: !/\.disabled$/i.test(f), size: st.size, locked: !!jarVersion(f) || /^fabric-api-/i.test(f) };
+      return { file: f, name: f.replace(/\.disabled$/i, ''), enabled: !/\.disabled$/i.test(f), size: st.size, client: !!jarVersion(f), locked: /^fabric-api-/i.test(f) };
     })
     .sort((a, b) => Number(b.locked) - Number(a.locked) || a.name.localeCompare(b.name));
 }
@@ -599,6 +623,6 @@ async function toggleMod(s, file) {
 }
 
 module.exports = {
-  MC_VERSION, setDirs, loadSettings, modsJvmArgs, checkUpdates, downloadMod, installNewestMod, downloadLauncher, runLauncherSetup, saveSettings, status, play, build, readServers, listMods, toggleMod,
+  MC_VERSION, setDirs, setEdition, applyModToggle, loadSettings, modsJvmArgs, checkUpdates, downloadMod, installNewestMod, downloadLauncher, runLauncherSetup, saveSettings, status, play, build, readServers, listMods, toggleMod,
   gameRunning, openLauncher, closeLauncher, modsDir, ensureModsDir, defaultModsDir,
 };

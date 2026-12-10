@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 
 public class SlayerClient implements ClientModInitializer {
 	public static final String MOD_ID = "slayerclient";
-	public static final String NAME = "Slayer-Client";
+	public static final String NAME = "Reliable Client";
 	public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance()
 			.getModContainer(MOD_ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("1.0");
 	public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
@@ -49,10 +49,10 @@ public class SlayerClient implements ClientModInitializer {
 	public static final KeyMapping[] nudgeKeys = new KeyMapping[6];
 
 	private static boolean wasInWorld;
-	/** Set when the server we joined says it runs Slayer-Client. */
+	/** Set when the server we joined says it runs Reliable Client. */
 	public static boolean serverHasMod;
 
-	/** Server panels work in singleplayer, or on servers that run Slayer-Client. */
+	/** Server panels work in singleplayer, or on servers that run Reliable Client. */
 	/** True when you're an operator (op) on the server you're on - e.g. your own Aternos server. */
 	public static boolean isOperator() {
 		Minecraft mc = Minecraft.getInstance();
@@ -94,7 +94,7 @@ public class SlayerClient implements ClientModInitializer {
 					"key.slayerclient.nudge_" + nudgeNames[i], InputConstants.Type.KEYBOARD, nudgeDefaults[i], category));
 		}
 
-		// Every module gets an (unbound) key in Options > Controls > Slayer-Client
+		// Every module gets an (unbound) key in Options > Controls > Reliable Client
 		for (Module m : Modules.ALL) {
 			m.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 					"key.slayerclient.toggle." + m.id, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
@@ -161,7 +161,7 @@ public class SlayerClient implements ClientModInitializer {
 		HudElementRegistry.addLast(id("hud"), SlayerHud::extract);
 
 		// Open the menu from the title screen and the pause (Esc) menu:
-		// a purple "Slayer-Client" button + Right Shift works there too.
+		// a purple "Reliable Client" button + Right Shift works there too.
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (screen instanceof DisconnectedScreen ds) {
 				Modules.AUTO_RECONNECT.onDisconnectScreen(ds, Screens.getWidgets(screen));
@@ -175,7 +175,7 @@ public class SlayerClient implements ClientModInitializer {
 			if (dev.slayer.client.gui.MultiplayerStyle.isMenu(mc, screen)) dev.slayer.client.gui.MultiplayerStyle.styleMenu(mc, screen, !(screen instanceof TitleScreen));
 			dev.slayer.client.gui.MultiplayerStyle.onTitleScreen(mc, screen);
 			if (!(screen instanceof TitleScreen) && !(screen instanceof PauseScreen)) return;
-			Screens.getWidgets(screen).add(Button.builder(Component.literal("\u00a75\u2726 \u00a7dSlayer-Client"),
+			Screens.getWidgets(screen).add(Button.builder(Component.literal("\u00a75\u2726 \u00a7dReliable Client"),
 					b -> mc.gui.setScreen(new ClickGuiScreen(screen))).bounds(4, 4, 98, 20).build());
 			Screens.getWidgets(screen).add(Button.builder(Component.literal("\u00a7d\u2709 Update Log"),
 					b -> mc.gui.setScreen(new dev.slayer.client.gui.UpdateLogScreen(screen))).bounds(106, 4, 80, 20).build());
@@ -222,7 +222,7 @@ public class SlayerClient implements ClientModInitializer {
 			return;
 		}
 		if (mc.player != null) {
-			mc.player.sendSystemMessage(Component.literal("\u00a75[\u00a7dSlayer\u00a75] \u00a7f" + msg));
+			mc.player.sendSystemMessage(Component.literal("\u00a75[\u00a7dReliable\u00a75] \u00a7f" + msg));
 		}
 	}
 

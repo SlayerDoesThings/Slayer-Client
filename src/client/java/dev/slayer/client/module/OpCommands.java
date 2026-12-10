@@ -7,7 +7,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Operator mode helpers: normal Minecraft commands for servers without Slayer-Client
+ * Operator mode helpers: normal Minecraft commands for servers without Reliable Client
  * where you are op. Big jobs are split up and sent a few per tick.
  */
 public final class OpCommands {

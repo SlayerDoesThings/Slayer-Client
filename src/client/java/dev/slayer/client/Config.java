@@ -57,7 +57,7 @@ public final class Config {
 				GSON.toJson(root, w);
 			}
 		} catch (Exception e) {
-			SlayerClient.LOGGER.warn("Could not save Slayer-Client config", e);
+			SlayerClient.LOGGER.warn("Could not save Reliable Client config", e);
 		}
 	}
 
@@ -83,7 +83,7 @@ public final class Config {
 				}
 			}
 		} catch (Exception e) {
-			SlayerClient.LOGGER.warn("Could not load Slayer-Client config", e);
+			SlayerClient.LOGGER.warn("Could not load Reliable Client config", e);
 		}
 	}
 }

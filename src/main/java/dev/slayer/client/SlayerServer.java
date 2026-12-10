@@ -53,7 +53,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * Server side of Slayer-Client.
+ * Server side of Reliable Client.
  * Adds the /slayer command. Only operators (gamemaster permission) can use it,
  * so it is safe to install on your own server or use in singleplayer with cheats on.
  * The client menu's "Server" panel sends these commands for you.
@@ -147,14 +147,14 @@ public class SlayerServer implements ModInitializer {
 			}
 			if (r.next >= r.list.size()) {
 				ServerPlayer owner = r.level.getServer().getPlayerList().getPlayer(r.owner);
-				if (owner != null) ServerFeatures.jobDone(owner, "undo", r.list.size(), "\u00a75[Slayer] \u00a7fUndo finished");
+				if (owner != null) ServerFeatures.jobDone(owner, "undo", r.list.size(), "\u00a75[Reliable] \u00a7fUndo finished");
 				it.remove();
 			}
 		}
 	}
 
 	/**
-	 * Excavator bot: glowing "Slayer Miner" bots fly to each block of the area and mine it
+	 * Excavator bot: glowing "Reliable Miner" bots fly to each block of the area and mine it
 	 * like a player would - crack animation, real break time based on your held tool,
 	 * drops into your inventory and your tool takes durability.
 	 */
@@ -366,7 +366,7 @@ public class SlayerServer implements ModInitializer {
 			}
 		}
 		if (swapped > 0) {
-			p.sendOverlayMessage(Component.literal("\u00a75[Slayer] \u00a7fAuto Armor equipped \u00a7d" + swapped + "\u00a7f piece(s)"));
+			p.sendOverlayMessage(Component.literal("\u00a75[Reliable] \u00a7fAuto Armor equipped \u00a7d" + swapped + "\u00a7f piece(s)"));
 		}
 		return swapped;
 	}
@@ -391,11 +391,11 @@ public class SlayerServer implements ModInitializer {
 			}
 			ServerPlayer owner = server.getPlayerList().getPlayer(job.owner);
 			if (job.next >= job.todo.size()) {
-				if (owner != null) ServerFeatures.jobDone(owner, "build", job.todo.size(), "\u00a75[Slayer] \u00a7fAuto Build finished \u00a7d(" + job.todo.size() + " blocks)");
+				if (owner != null) ServerFeatures.jobDone(owner, "build", job.todo.size(), "\u00a75[Reliable] \u00a7fAuto Build finished \u00a7d(" + job.todo.size() + " blocks)");
 				it.remove();
 			} else if (owner != null && tickCount % 10 == 0) {
 				int pct = job.next * 100 / job.todo.size();
-				owner.sendOverlayMessage(Component.literal("\u00a75[Slayer] \u00a7fBuilding... \u00a7d" + pct + "%"));
+				owner.sendOverlayMessage(Component.literal("\u00a75[Reliable] \u00a7fBuilding... \u00a7d" + pct + "%"));
 			}
 		}
 	}
@@ -419,7 +419,7 @@ public class SlayerServer implements ModInitializer {
 		BUILDS.removeIf(j -> j.owner.equals(p.getUUID()));
 		startUndo(p.getUUID(), p.level());
 		BUILDS.add(new BuildJob(p.getUUID(), p.level(), schem, new BlockPos(x, y, z), Schematic.rotation(rot), speed));
-		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Slayer] \u00a7fBuilding \u00a7d" + file + "\u00a7f (" + schem.blocks.size() + " blocks)"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Reliable] \u00a7fBuilding \u00a7d" + file + "\u00a7f (" + schem.blocks.size() + " blocks)"), false);
 		return 1;
 	}
 
@@ -460,10 +460,10 @@ public class SlayerServer implements ModInitializer {
 			}
 			ServerPlayer owner = server.getPlayerList().getPlayer(job.owner);
 			if (job.done >= job.total) {
-				if (owner != null) ServerFeatures.jobDone(owner, "area", (int) job.total, "\u00a75[Slayer] \u00a7f" + (job.fill == null ? "Clear" : "Fill") + " finished");
+				if (owner != null) ServerFeatures.jobDone(owner, "area", (int) job.total, "\u00a75[Reliable] \u00a7f" + (job.fill == null ? "Clear" : "Fill") + " finished");
 				it.remove();
 			} else if (owner != null && tickCount % 10 == 0) {
-				owner.sendOverlayMessage(Component.literal("\u00a75[Slayer] \u00a7f" + (job.fill == null ? "Excavating" : "Filling") + "... \u00a7d" + (job.done * 100 / job.total) + "%"));
+				owner.sendOverlayMessage(Component.literal("\u00a75[Reliable] \u00a7f" + (job.fill == null ? "Excavating" : "Filling") + "... \u00a7d" + (job.done * 100 / job.total) + "%"));
 			}
 		}
 	}
@@ -494,7 +494,7 @@ public class SlayerServer implements ModInitializer {
 		startUndo(p.getUUID(), p.level());
 		AREA_JOBS.add(new AreaJob(p.getUUID(), p.level(), a, b, fill, drops, speed));
 		String what = excavate ? "Clearing" : "Filling with " + fill.getBlock().getName().getString();
-		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Slayer] \u00a7f" + what + " \u00a7d" + volume + "\u00a7f blocks"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Reliable] \u00a7f" + what + " \u00a7d" + volume + "\u00a7f blocks"), false);
 		return 1;
 	}
 
@@ -543,7 +543,7 @@ public class SlayerServer implements ModInitializer {
 					bot.stand.setSilent(true);
 					bot.stand.setGlowingTag(true);
 					bot.stand.addTag("slayer_miner");
-					bot.stand.setCustomName(Component.literal("\u00a75\u26cf \u00a7dSlayer Miner"));
+					bot.stand.setCustomName(Component.literal("\u00a75\u26cf \u00a7dReliable Miner"));
 					bot.stand.setCustomNameVisible(true);
 					bot.stand.setItemSlot(EquipmentSlot.MAINHAND, botTool().copy());
 					job.level.addFreshEntity(bot.stand);
@@ -583,7 +583,7 @@ public class SlayerServer implements ModInitializer {
 			}
 
 			if (!anyWorking && job.exhausted) {
-				ServerFeatures.jobDone(p, "mine", job.mined, "\u00a75[Slayer] \u00a7fExcavator bot finished - mined \u00a7d" + job.mined + "\u00a7f blocks");
+				ServerFeatures.jobDone(p, "mine", job.mined, "\u00a75[Reliable] \u00a7fExcavator bot finished - mined \u00a7d" + job.mined + "\u00a7f blocks");
 				job.discardBots();
 				it.remove();
 			} else if (tickCount % 10 == 0) {
@@ -624,7 +624,7 @@ public class SlayerServer implements ModInitializer {
 		AreaJob job = new AreaJob(p.getUUID(), p.level(), a, b, to.getBlock().defaultBlockState(), false, IntegerArgumentType.getInteger(ctx, "speed"));
 		job.onlyReplace = from.getBlock();
 		AREA_JOBS.add(job);
-		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Slayer] \u00a7fReplacing \u00a7d" + from.getBlock().getName().getString()
+		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Reliable] \u00a7fReplacing \u00a7d" + from.getBlock().getName().getString()
 				+ "\u00a7f with \u00a7d" + to.getBlock().getName().getString()), false);
 		return 1;
 	}
@@ -639,7 +639,7 @@ public class SlayerServer implements ModInitializer {
 		}
 		RESTORES.add(new Restore(p.getUUID(), u));
 		int n = u.before.size();
-		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Slayer] \u00a7fUndoing \u00a7d" + n + "\u00a7f block change(s)"
+		ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Reliable] \u00a7fUndoing \u00a7d" + n + "\u00a7f block change(s)"
 				+ (u.overflow ? " (only the first " + MAX_UNDO + " could be saved)" : "")), false);
 		return 1;
 	}
@@ -660,7 +660,7 @@ public class SlayerServer implements ModInitializer {
 			Path file = folder.resolve(name + ".nbt");
 			net.minecraft.nbt.NbtIo.writeCompressed(template.save(new net.minecraft.nbt.CompoundTag()), file);
 			String fname = file.getFileName().toString();
-			ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Slayer] \u00a7fSaved \u00a7d" + fname
+			ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Reliable] \u00a7fSaved \u00a7d" + fname
 					+ "\u00a7f to the schematics folder (Build > Reload Files)"), false);
 			return 1;
 		} catch (Exception e) {
@@ -739,7 +739,7 @@ public class SlayerServer implements ModInitializer {
 	private static int stopBuild(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		ServerPlayer p = ctx.getSource().getPlayerOrException();
 		boolean had = stopJobs(p.getUUID());
-		if (had) p.sendOverlayMessage(Component.literal("\u00a75[Slayer] \u00a7fStopped"));
+		if (had) p.sendOverlayMessage(Component.literal("\u00a75[Reliable] \u00a7fStopped"));
 		return 1;
 	}
 
@@ -750,7 +750,7 @@ public class SlayerServer implements ModInitializer {
 	}
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("slayer")
+		var slayerNode = dispatcher.register(Commands.literal("slayer")
 				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 				.then(Commands.literal("fly")
 						.then(Commands.argument("on", BoolArgumentType.bool()).executes(ctx -> fly(ctx, BoolArgumentType.getBool(ctx, "on")))))
@@ -820,7 +820,7 @@ public class SlayerServer implements ModInitializer {
 						.then(Commands.argument("level", IntegerArgumentType.integer(0, 3)).executes(ctx -> {
 							var d = net.minecraft.world.Difficulty.byId(IntegerArgumentType.getInteger(ctx, "level"));
 							ctx.getSource().getServer().setDifficulty(d, true);
-							ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Slayer] \u00a7fDifficulty: \u00a7d" + d.getDisplayName().getString()), false);
+							ctx.getSource().sendSuccess(() -> Component.literal("\u00a75[Reliable] \u00a7fDifficulty: \u00a7d" + d.getDisplayName().getString()), false);
 							return 1;
 						})))
 				.then(Commands.literal("tunnel")
@@ -847,7 +847,7 @@ public class SlayerServer implements ModInitializer {
 											boolean on = BoolArgumentType.getBool(ctx, "on");
 											int n = MobControl.freeze(p, IntegerArgumentType.getInteger(ctx, "radius"),
 													com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mobs"), on);
-											p.sendOverlayMessage(Component.literal("\u00a75[Slayer] \u00a7f" + (on ? "Froze " : "Unfroze ") + "\u00a7d" + n + "\u00a7f mobs"));
+											p.sendOverlayMessage(Component.literal("\u00a75[Reliable] \u00a7f" + (on ? "Froze " : "Unfroze ") + "\u00a7d" + n + "\u00a7f mobs"));
 											return 1;
 										})))))
 				.then(Commands.literal("hoppers")
@@ -859,6 +859,10 @@ public class SlayerServer implements ModInitializer {
 				.then(Commands.literal("heal").executes(SlayerServer::heal))
 				.then(Commands.literal("feed").executes(SlayerServer::feed))
 		);
+		// same commands as /reliable (the new name)
+		dispatcher.register(Commands.literal("reliable")
+				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.redirect(slayerNode));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> toggle(String cmd, String name, Set<UUID> set) {
@@ -929,7 +933,7 @@ public class SlayerServer implements ModInitializer {
 		if (move != null) move.setBaseValue(0.1 * mult);
 		p.getAbilities().setFlyingSpeed(0.05f * mult);
 		p.onUpdateAbilities();
-		ctx.getSource().sendSuccess(() -> Component.literal("§5[Slayer] §fSpeed set to §d" + level), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("§5[Reliable] §fSpeed set to §d" + level), false);
 		return 1;
 	}
 
@@ -937,7 +941,7 @@ public class SlayerServer implements ModInitializer {
 		ServerPlayer p = ctx.getSource().getPlayerOrException();
 		p.setHealth(p.getMaxHealth());
 		p.clearFire();
-		ctx.getSource().sendSuccess(() -> Component.literal("§5[Slayer] §fHealed"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("§5[Reliable] §fHealed"), false);
 		return 1;
 	}
 
@@ -945,12 +949,12 @@ public class SlayerServer implements ModInitializer {
 		ServerPlayer p = ctx.getSource().getPlayerOrException();
 		p.getFoodData().setFoodLevel(20);
 		p.getFoodData().setSaturation(20.0f);
-		ctx.getSource().sendSuccess(() -> Component.literal("§5[Slayer] §fFed"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("§5[Reliable] §fFed"), false);
 		return 1;
 	}
 
 	private static int reply(CommandContext<CommandSourceStack> ctx, String what, boolean on) {
-		Component msg = Component.literal("\u00a75[Slayer] \u00a7f" + what + " " + (on ? "\u00a7aON" : "\u00a7cOFF"));
+		Component msg = Component.literal("\u00a75[Reliable] \u00a7f" + what + " " + (on ? "\u00a7aON" : "\u00a7cOFF"));
 		ServerPlayer p = ctx.getSource().getPlayer();
 		if (p != null) p.sendOverlayMessage(msg);
 		else ctx.getSource().sendSuccess(() -> msg, false);

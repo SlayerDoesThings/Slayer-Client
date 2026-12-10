@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "slayerclient",
   "version": "${version}",
-  "name": "Slayer-Client",
-  "description": "Purple & black utility client with a click GUI, HUD and server-side admin toggles.",
+  "name": "Reliable Client",
+  "description": "A powerful toolkit for server operators and singleplayer worlds - not a hack client. Reliable Client gives admins quick access to commands: world editing, game rules, teleporting, mob control, building and mining helpers, player inventory tools, plus a minimap, waypoints and a clean HUD. Its server features only work in singleplayer, on servers that run Reliable Client, or for players with operator (OP) permission, so it can't be used to get an unfair advantage on servers you don't run.",
   "authors": [
     "Slayer"
   ],
@@ -33,5 +33,9 @@
     "java": ">=25",
     "fabric-api": "*"
   },
-  "icon": "assets/slayerclient/icon.png"
+  "icon": "assets/slayerclient/icon.png",
+  "contact": {
+    "sources": "https://github.com/SlayerDoesThings/Slayer-Client",
+    "homepage": "https://github.com/SlayerDoesThings/Slayer-Client"
+  }
 }

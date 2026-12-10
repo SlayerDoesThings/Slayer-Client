@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * Teleport Here (operators): brings players or mobs to you with /tp.
- * Works in singleplayer, on Slayer servers and on servers where you're op.
+ * Works in singleplayer, on Reliable Client servers and on servers where you're op.
  */
 public class TeleportHere extends Module {
 	public final ModeSetting target = add(ModeSetting.of("Bring",

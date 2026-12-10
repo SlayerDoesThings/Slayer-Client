@@ -22,9 +22,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Purple & black Multiplayer menu: animated background, Slayer-Client title, purple buttons,
+ * Purple & black Multiplayer menu: animated background, Reliable Client title, purple buttons,
  * a glowing outline on the picked server, a "Rejoin" button for the last server you played on.
- * Also: "join this server" requests from the Slayer-Client Launcher.
+ * Also: "join this server" requests from the Reliable Client Launcher.
  */
 public final class MultiplayerStyle {
 	private static final Path LAST = FabricLoader.getInstance().getConfigDir().resolve("slayer-client-lastserver.txt");
@@ -94,7 +94,7 @@ public final class MultiplayerStyle {
 		// title
 		for (var wd : Screens.getWidgets(screen)) {
 			if (wd instanceof StringWidget sw && sw.getMessage().getString().equals(screen.getTitle().getString())) {
-				sw.setMessage(Component.literal("§5✦ §d§lSLAYER-CLIENT §8│ §fMultiplayer"));
+				sw.setMessage(Component.literal("§5✦ §d§lRELIABLE CLIENT §8│ §fMultiplayer"));
 			}
 		}
 		// top-left: menu + rejoin

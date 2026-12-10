@@ -14,7 +14,11 @@
     "HudMixin",
     "MouseHandlerMixin",
     "ScreenEffectRendererMixin",
-    "SkyRendererMixin"
+    "SkyRendererMixin",
+    "EntityCullMixin",
+    "BlockEntityCullMixin",
+    "ParticleCapMixin",
+    "BackgroundFpsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

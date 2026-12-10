@@ -4,6 +4,7 @@ const fs = require('fs');
 const core = require('./launcher-core');
 const extra = require('./launcher-extra');
 const direct = require('./launcher-direct');
+const auth = require('./launcher-auth');
 
 let win;
 let settings;
@@ -13,8 +14,13 @@ let busy = false;
 // Your code is built in (only its fingerprint, SHA-256). Friend codes live in access.json in the GitHub repo,
 // so you can add or turn off a friend's code without making a new launcher. Change yours in access-code.txt and rebuild.
 const CODE_HASH = 'bd18ce98f5bfc2fe76a479ccc98eaa0e25acea6765c496b95b533f8809e8b596';
-const unlocked = () => settings && !!settings.unlockedHash;
-const isOwner = () => settings && settings.unlockedHash === CODE_HASH;
+// Two editions from the same code: Dev (needs an access code) and Public (for everyone, no code).
+let EDITION = 'public';
+try { EDITION = JSON.parse(fs.readFileSync(path.join(__dirname, 'app', 'edition.json'), 'utf8')).edition === 'dev' ? 'dev' : 'public'; } catch { /* public */ }
+const IS_DEV = EDITION === 'dev';
+const PRODUCT = IS_DEV ? 'Reliable Dev Client' : 'Reliable Client';
+const unlocked = () => !IS_DEV || (settings && !!settings.unlockedHash);
+const isOwner = () => IS_DEV && settings && settings.unlockedHash === CODE_HASH;
 
 function iconDataUrl() {
   try {
@@ -34,7 +40,7 @@ function createWindow() {
     frame: false,
     backgroundColor: '#07050b',
     icon: path.join(__dirname, 'assets', 'icon.ico'),
-    title: 'Slayer Client Launcher',
+    title: PRODUCT,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -105,10 +111,10 @@ async function discordActivity(playing) {
     return;
   }
   await extra.discordSet(settings.discordId, {
-    details: 'Playing Slayer Client',
+    details: 'Playing Reliable Client',
     state: settings.lastJoin ? 'on ' + settings.lastJoin : 'Minecraft ' + core.MC_VERSION,
     timestamps: { start: gameStart },
-    assets: { large_image: 'logo', large_text: 'Slayer Client' },
+    assets: { large_image: 'logo', large_text: 'Reliable Client' },
     instance: false,
   }).catch(() => {});
 }
@@ -172,6 +178,52 @@ function loadRefresh() {
   return null;
 }
 
+// ---------------------------------------------------------------- Reliable Client account (email or Google, via Firebase Auth)
+let rc = null;          // signed-in Reliable account, tokens only in memory (refresh token saved encrypted)
+let googleCancelled = false;
+
+function authCfg() {
+  let file = {};
+  try { file = JSON.parse(fs.readFileSync(path.join(__dirname, 'app', 'auth-config.json'), 'utf8')); } catch { /* none bundled */ }
+  return {
+    apiKey: settings.authApiKey || file.apiKey || '',
+    googleClientId: settings.googleClientId || file.googleClientId || '',
+    googleClientSecret: settings.googleClientSecret || file.googleClientSecret || '',
+  };
+}
+
+function enc(s) {
+  try { return safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(s).toString('base64') : ''; } catch { return ''; }
+}
+function dec(s) {
+  try { if (s && s.startsWith('enc:')) return safeStorage.decryptString(Buffer.from(s.slice(4), 'base64')); } catch { /* other PC */ }
+  return null;
+}
+
+function rcPublic(u) {
+  return u ? { email: u.email, name: u.name, photo: u.photo, verified: u.verified, provider: u.provider } : null;
+}
+
+function rcKeep(u) {
+  rc = u;
+  settings.rcToken = enc(u.refreshToken);
+  settings.rcProvider = u.provider;
+  settings.rcUser = rcPublic(u);
+  save();
+  return { ok: true, user: rcPublic(u) };
+}
+
+async function rcFresh() {
+  if (rc && rc.expires > Date.now()) return rc;
+  const t = dec(settings.rcToken);
+  if (!t) return null;
+  rc = await auth.refresh(authCfg(), t, settings.rcProvider);
+  settings.rcUser = rcPublic(rc);
+  if (rc.refreshToken && rc.refreshToken !== t) settings.rcToken = enc(rc.refreshToken);
+  save();
+  return rc;
+}
+
 const directReady = () => !!(settings.directLaunch !== false && settings.appId && settings.msa);
 
 async function freshAccount() {
@@ -188,12 +240,15 @@ async function freshAccount() {
 
 // ---------------------------------------------------------------- start
 
-// keep settings (and the unlocked code) from when it was called "Slayer-Client Launcher"
-app.setPath('userData', path.join(app.getPath('appData'), 'Slayer-Client Launcher'));
-app.setAppUserModelId('dev.slayer.launcher');
+// Dev keeps the settings (and unlocked code) from when it was called "Slayer-Client Launcher"; Public has its own
+app.setPath('userData', path.join(app.getPath('appData'), IS_DEV ? 'Slayer-Client Launcher' : 'Reliable Client'));
+app.setAppUserModelId(IS_DEV ? 'dev.slayer.launcher' : 'dev.reliable.client');
 
 app.whenReady().then(async () => {
   settings = core.loadSettings(app);
+  core.setEdition(EDITION);
+  // Public: the Reliable Client mod is off until you switch it on yourself. Dev: on.
+  if (settings.modEnabled === undefined) settings.modEnabled = IS_DEV;
   settings.accent = settings.accent || 'purple';
   if (!settings.repo || /notslayerdemon999/i.test(settings.repo)) settings.repo = 'SlayerDoesThings/Slayer-Client'; // the repo moved
   settings.serverAddress = settings.serverAddress === undefined ? 'SlayPotatos.aternos.me' : settings.serverAddress;
@@ -215,16 +270,29 @@ app.whenReady().then(async () => {
     path.join(app.getPath('userData'), 'installer'),
     path.join(app.getPath('userData'), 'downloads'));
 
-  const shown = () => ({ ...settings, modsDirShown: core.modsDir(settings), owner: isOwner(), unlockedHash: undefined, msa: undefined, signedIn: !!settings.msa });
+  const shown = () => ({ ...settings, modsDirShown: core.modsDir(settings), owner: isOwner(), unlockedHash: undefined, msa: undefined, rcToken: undefined, googleClientSecret: settings.googleClientSecret ? '********' : '', signedIn: !!settings.msa });
 
   ipcMain.handle('win:min', () => win.minimize());
   ipcMain.handle('win:max', () => (win.isMaximized() ? win.unmaximize() : win.maximize()));
   ipcMain.handle('win:close', () => win.close());
 
-  ipcMain.handle('info', () => ({ version: app.getVersion(), mc: core.MC_VERSION, platform: process.platform }));
+  ipcMain.handle('info', () => ({ version: app.getVersion(), mc: core.MC_VERSION, platform: process.platform, edition: EDITION, product: PRODUCT }));
+  ipcMain.handle('mod:set', async (_e, on) => {
+    settings.modEnabled = !!on;
+    save();
+    try {
+      await core.applyModToggle(settings);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Close Minecraft first - the mod file is in use' };
+    }
+  });
   ipcMain.handle('settings:get', () => shown());
   ipcMain.handle('settings:set', (_e, patch) => {
     delete patch.unlockedHash;
+    delete patch.rcToken;
+    delete patch.rcUser;
+    if (patch.googleClientSecret === '********') delete patch.googleClientSecret;
     settings = { ...settings, ...patch };
     settings.ramGb = Math.max(2, Math.min(16, Number(settings.ramGb) || 4));
     storeActiveProfile();
@@ -305,7 +373,7 @@ app.whenReady().then(async () => {
     return r.canceled ? null : r.filePaths[0];
   });
   ipcMain.handle('pick:jar', async () => {
-    const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Slayer Client', extensions: ['jar'] }] });
+    const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Reliable Client', extensions: ['jar'] }] });
     return r.canceled ? null : r.filePaths[0];
   });
 
@@ -406,7 +474,7 @@ app.whenReady().then(async () => {
     try {
       const u = lastCheck || (await core.checkUpdates(settings, app.getVersion()));
       if (!u.mod) return { ok: true, version: null };
-      await core.downloadMod(u.mod, (p) => send('progress', { step: 'update', pct: Math.round(p * 90), text: 'Downloading Slayer Client ' + u.mod.version + '... ' + Math.round(p * 100) + '%' }));
+      await core.downloadMod(u.mod, (p) => send('progress', { step: 'update', pct: Math.round(p * 90), text: 'Downloading Reliable Client ' + u.mod.version + '... ' + Math.round(p * 100) + '%' }));
       const v = await core.installNewestMod(settings);
       lastCheck = null;
       return { ok: true, version: v };
@@ -434,6 +502,71 @@ app.whenReady().then(async () => {
       busy = false;
     }
   });
+
+  // ---- Reliable Client account
+  ipcMain.handle('rc:state', async () => {
+    const cfg = authCfg();
+    const st = { configured: !!cfg.apiKey, google: !!cfg.googleClientId, skipped: !!settings.rcSkipped, user: null };
+    if (!cfg.apiKey) return st;
+    try {
+      st.user = rcPublic(await rcFresh());
+    } catch (e) {
+      if (/sign in again/i.test(e.message)) { settings.rcToken = ''; settings.rcUser = null; save(); }
+      else st.user = settings.rcUser || null;    // offline: keep the last known account
+    }
+    return st;
+  });
+  const rcTry = (fn) => async (...a) => {
+    const cfg = authCfg();
+    if (!cfg.apiKey) return { ok: false, error: 'Accounts aren\'t set up yet - add the Firebase API key in Settings' };
+    try { return await fn(cfg, ...a); } catch (e) { return { ok: false, error: e.message }; }
+  };
+  const okEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim());
+  ipcMain.handle('rc:signup', rcTry(async (cfg, email, password, name) => {
+    if (!okEmail(email)) return { ok: false, error: 'That email doesn\'t look right' };
+    if (String(password || '').length < 6) return { ok: false, error: 'Password needs at least 6 characters' };
+    return rcKeep(await auth.signUp(cfg, email.trim(), password, String(name || '').trim().slice(0, 32)));
+  }));
+  ipcMain.handle('rc:signin', rcTry(async (cfg, email, password) => rcKeep(await auth.signIn(cfg, String(email || '').trim(), password || ''))));
+  ipcMain.handle('rc:google', rcTry(async (cfg) => {
+    googleCancelled = false;
+    const u = await auth.googleSignIn(cfg, (url) => shell.openExternal(url), () => googleCancelled);
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    return rcKeep(u);
+  }));
+  ipcMain.handle('rc:google:cancel', () => { googleCancelled = true; });
+  ipcMain.handle('rc:reset', rcTry(async (cfg, email) => {
+    if (!okEmail(email)) return { ok: false, error: 'Type your email first' };
+    await auth.resetPassword(cfg, email.trim());
+    return { ok: true };
+  }));
+  ipcMain.handle('rc:verify', rcTry(async (cfg) => {
+    const u = await rcFresh();
+    if (!u) return { ok: false, error: 'Not signed in' };
+    await auth.sendVerify(cfg, u.idToken);
+    return { ok: true };
+  }));
+  ipcMain.handle('rc:recheck', rcTry(async () => {
+    if (rc) rc.expires = 0;      // force a fresh look-up of "verified"
+    const u = await rcFresh();
+    return { ok: !!u, user: rcPublic(u) };
+  }));
+  ipcMain.handle('rc:skip', () => { settings.rcSkipped = true; save(); });
+  ipcMain.handle('rc:signout', () => {
+    rc = null;
+    settings.rcToken = '';
+    settings.rcUser = null;
+    settings.rcSkipped = false;
+    save();
+    return { ok: true };
+  });
+  ipcMain.handle('rc:delete', rcTry(async (cfg) => {
+    const u = await rcFresh();
+    if (!u) return { ok: false, error: 'Not signed in' };
+    await auth.deleteAccount(cfg, u.idToken);
+    rc = null; settings.rcToken = ''; settings.rcUser = null; save();
+    return { ok: true };
+  }));
 
   // ---- extras
   ipcMain.handle('account', () => (settings.msaName ? { name: settings.msaName, uuid: settings.msaUuid || '' } : extra.account(settings.mcDir)));
@@ -489,7 +622,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('logs', () => extra.logs(settings.mcDir));
   ipcMain.handle('copy', (_e, text) => clipboard.writeText(String(text || '')));
   ipcMain.handle('notify', (_e, title, body) => {
-    if (Notification.isSupported()) new Notification({ title, body, icon: path.join(__dirname, 'assets', 'icon-256.png') }).show();
+    if (Notification.isSupported()) new Notification({ title: title.replace('Slayer Client', PRODUCT), body, icon: path.join(__dirname, 'assets', 'icon-256.png') }).show();
   });
   ipcMain.handle('game:running', () => core.gameRunning());
 

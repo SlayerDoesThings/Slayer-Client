@@ -22,11 +22,11 @@ exports.default = async function afterPack(ctx) {
     vi.setFileVersion(v[0], v[1], v[2], 0, 1033);
     vi.setProductVersion(v[0], v[1], v[2], 0, 1033);
     vi.setStringValues({ lang: 1033, codepage: 1200 }, {
-      FileDescription: 'Slayer Client Launcher',
-      ProductName: 'Slayer Client Launcher',
+      FileDescription: ctx.packager.appInfo.productName,
+      ProductName: ctx.packager.appInfo.productName,
       CompanyName: 'Slayer',
       OriginalFilename: exeName,
-      InternalName: 'Slayer Client Launcher',
+      InternalName: ctx.packager.appInfo.productName,
       LegalCopyright: '',
     });
     vi.outputToResourceEntries(res.entries);

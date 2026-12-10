@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * Auto Tool, Auto Eat and AutoFish.
- * They work in singleplayer, on Slayer servers and on servers where you're an operator.
+ * They work in singleplayer, on Reliable Client servers and on servers where you're an operator.
  */
 public final class AutoModules {
 	private AutoModules() {
@@ -533,7 +533,7 @@ public final class AutoModules {
 								le.hurtServer(lvl, lvl.damageSources().playerAttack(sPlayer), amount);
 						});
 					} else {
-						// Slayer server: a real extra swing (the game only gives the first swing full power)
+						// Reliable Client server: a real extra swing (the game only gives the first swing full power)
 						mc.gameMode.attack(p, e);
 					}
 					hitRecently.add(e.getUUID());

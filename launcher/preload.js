@@ -7,6 +7,11 @@ contextBridge.exposeInMainWorld('slayer', {
   max: call('win:max'),
   close: call('win:close'),
   info: call('info'),
+  rc: {
+    state: call('rc:state'), signUp: call('rc:signup'), signIn: call('rc:signin'), google: call('rc:google'), cancelGoogle: call('rc:google:cancel'),
+    reset: call('rc:reset'), verify: call('rc:verify'), recheck: call('rc:recheck'), skip: call('rc:skip'), signOut: call('rc:signout'), remove: call('rc:delete'),
+  },
+  setMod: call('mod:set'),
   getSettings: call('settings:get'),
   setSettings: call('settings:set'),
   locked: call('locked'),

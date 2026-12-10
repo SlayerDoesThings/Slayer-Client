@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * ESP: boxes (and optional tracer lines) through walls for players, mobs, items and storage.
- * Only works in singleplayer, on Slayer servers and on servers where you're an operator.
+ * Only works in singleplayer, on Reliable Client servers and on servers where you're an operator.
  */
 public class Esp extends Module {
 	public final BoolSetting players = add(new BoolSetting("Players", true));
