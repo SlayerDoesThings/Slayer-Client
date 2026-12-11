@@ -1,0 +1,40 @@
+{
+  "keep_files": 3,
+  "minecraft": [
+    {
+      "id": "26.3",
+      "name": "Minecraft 26.3",
+      "loader": "Fabric",
+      "status": "current",
+      "releases": [
+        {
+          "version": "0.10.2",
+          "mod": "1.69",
+          "date": "2026-12-11",
+          "size": 101927446,
+          "sha256": "d8f200887918ae5c5c45333b61d6b4a3a7cfdd936e99f47255b3f2fd75b6bd3a",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/0f90a2838295acd16d23d619942f649b9c6a9d5d/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "Update button now checks the Reliable Client website for new versions",
+            "Share link and Open button point to the website",
+            "Everything from 0.10.1: Profiles, Reliable Packs, launcher music, Ctrl+K, new window icon"
+          ]
+        },
+        {
+          "version": "0.10.1",
+          "mod": "1.69",
+          "date": "2026-12-11",
+          "size": 101925046,
+          "sha256": "40dc5d616070b013c0a92853d02e7d2e669aadf66bf1b2173477e6f22c9ed240",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/7c52b2f0cca2a4a54dc8f58a6029e20c1452cb86/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "Profiles page with Reliable Packs (Performance, Builder, SMP)",
+            "Launcher music and sound settings in Settings > Sound & Music",
+            "Ctrl+K searches everything, live player counts on Servers",
+            "Minecraft's window and taskbar icon is the purple Reliable block"
+          ]
+        }
+      ]
+    }
+  ]
+}

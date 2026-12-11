@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/cube-32.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/cube-192.png') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}?v=6">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -22,6 +22,7 @@
   <nav>
     <a href="{{ url_for('home') }}#features">Features</a>
     <a href="{{ url_for('home') }}#launcher">Launcher</a>
+    <a href="{{ url_for('versions_page') }}">Versions</a>
     <a href="{{ url_for('changelog') }}">Updates</a>
     <a href="{{ url_for('faq') }}">FAQ</a>
   </nav>
@@ -39,6 +40,7 @@
       <p>Free Minecraft 26.3 client and launcher. Made by <a href="{{ url_for('youtube') }}" target="_blank" rel="noopener">Not_SlayerDemon</a>.</p></div>
     <div class="foot-links">
       <a href="{{ url_for('download') }}">Download{% if ver %} v{{ ver }}{% endif %}</a>
+      <a href="{{ url_for('versions_page') }}">Versions</a>
       <a href="{{ url_for('changelog') }}">Updates</a>
       <a href="{{ url_for('faq') }}">FAQ</a>
       <a href="{{ url_for('discord') }}" target="_blank" rel="noopener">Discord</a>
@@ -48,6 +50,6 @@
   </div>
   <p class="legal">&copy; {{ year }} Reliable Client. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
 </footer>
-<script src="{{ url_for('static', filename='site.js') }}?v=5"></script>
+<script src="{{ url_for('static', filename='site.js') }}?v=6"></script>
 </body>
 </html>

@@ -1,25 +1,22 @@
 """Reliable Client website (Flask) - runs on PythonAnywhere at reliabledeveloper.pythonanywhere.com.
 
-The installer itself stays on GitHub (downloads/Reliable-Client-Setup.exe), next to latest.json, which says
-which version is newest. This site reads latest.json, shows the version, counts downloads and sends people on.
-Update the site:  cd ~/Slayer-Client && git pull   then press Reload on the PythonAnywhere Web tab.
+This site is where the public setup lives. data/versions.json lists every public setup per Minecraft
+version (size + SHA-256); tools/sync_releases.py stores the files in ~/releases, served at /files/...
+The public launcher asks /api/latest for updates. Update everything: run ~/update-site.sh on PythonAnywhere.
 """
 import json
 import os
 import threading
-import time
-import urllib.request
 from datetime import datetime, timezone
 
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory, url_for
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 REPO = "SlayerDoesThings/Slayer-Client"
+RELEASES = os.path.expanduser("~/releases")
 
 LINKS = {
-    "download": f"https://github.com/{REPO}/raw/main/downloads/Reliable-Client-Setup.exe",
-    "latest": f"https://raw.githubusercontent.com/{REPO}/main/downloads/latest.json",
     "discord": "https://discord.gg/Cb5YBtZjfT",
     "youtube": "https://www.youtube.com/@Not_SlayerDemon",
     "github": f"https://github.com/{REPO}",
@@ -28,7 +25,6 @@ LINKS = {
 app = Flask(__name__)
 app.config["JSON_SORT_KEYS"] = False
 _lock = threading.Lock()
-_cache = {"at": 0.0, "latest": None}
 
 
 # ---------------------------------------------------------------- data
@@ -40,22 +36,31 @@ def _read_json(name, default):
         return default
 
 
-def latest():
-    """Newest launcher version from GitHub, cached 10 minutes; falls back to the copy in data/."""
-    now = time.time()
-    if _cache["latest"] and now - _cache["at"] < 600:
-        return _cache["latest"]
-    info = None
-    try:
-        req = urllib.request.Request(LINKS["latest"] + f"?t={int(now)}", headers={"User-Agent": "reliable-site"})
-        with urllib.request.urlopen(req, timeout=4) as r:
-            info = json.loads(r.read().decode("utf-8")).get("launcher")
-    except Exception:  # offline, rate limited or not allowed: use the saved copy
-        info = None
-    if not info:
-        info = _read_json("latest.json", {}).get("launcher") or {"version": "0.10.1", "mod": "1.69", "size": 0}
-    _cache.update(at=now, latest=info)
-    return info
+def versions():
+    """data/versions.json, newest release first in every Minecraft version, with 'hosted' set for stored files."""
+    data = _read_json("versions.json", {"minecraft": []})
+    for mc in data.get("minecraft", []):
+        mc["releases"].sort(key=lambda r: tuple(int(x) for x in r["version"].split(".")), reverse=True)
+        for r in mc["releases"]:
+            r["file"] = f"{mc['id']}/Reliable-Client-Setup-{r['version']}.exe"
+            r["hosted"] = os.path.exists(os.path.join(RELEASES, r["file"]))
+    return data
+
+
+def current_mc(mc_id=None):
+    mcs = versions().get("minecraft", [])
+    if mc_id:
+        return next((m for m in mcs if m["id"] == mc_id), None)
+    return next((m for m in mcs if m.get("status") == "current"), mcs[0] if mcs else None)
+
+
+def latest(mc_id=None):
+    """Newest public setup that is stored on this site, for one Minecraft version (the current one by default)."""
+    mc = current_mc(mc_id)
+    if not mc:
+        return {}
+    r = next((r for r in mc["releases"] if r["hosted"]), None) or (mc["releases"][0] if mc["releases"] else {})
+    return dict(r, minecraft=mc["id"]) if r else {}
 
 
 def news():
@@ -98,7 +103,7 @@ def size_text(n):
 def globals_for_pages():
     l = latest()
     return {"links": LINKS, "ver": l.get("version", ""), "mod_ver": l.get("mod", ""), "size": size_text(l.get("size", 0)),
-            "year": datetime.now().year}
+            "year": datetime.now().year, "size_text": size_text}
 
 
 # ---------------------------------------------------------------- pages
@@ -117,10 +122,37 @@ def faq():
     return render_template("faq.html")
 
 
+@app.route("/versions")
+def versions_page():
+    data = versions()
+    return render_template("versions.html", mcs=data.get("minecraft", []), newest=latest())
+
+
 @app.route("/download")
 def download():
+    r = latest()
+    if not r or not r.get("hosted"):
+        return render_template("404.html", missing=True), 503
     count_download()
-    return redirect(LINKS["download"], code=302)
+    return redirect(url_for("files", path=r["file"]), code=302)
+
+
+@app.route("/download/<mc_id>/<ver>")
+def download_version(mc_id, ver):
+    mc = current_mc(mc_id)
+    r = mc and next((r for r in mc["releases"] if r["version"] == ver), None)
+    if not r:
+        abort(404)
+    if not r["hosted"]:
+        return render_template("404.html", missing=True), 410
+    count_download()
+    return redirect(url_for("files", path=r["file"]), code=302)
+
+
+@app.route("/files/<path:path>")
+def files(path):
+    """Normally the PythonAnywhere static mapping serves /files/ straight from ~/releases; this is the fallback."""
+    return send_from_directory(RELEASES, path, as_attachment=True)
 
 
 @app.route("/discord")
@@ -141,9 +173,24 @@ def github():
 # ---------------------------------------------------------------- small API (the launcher or Discord bots can use it)
 @app.route("/api/latest")
 def api_latest():
-    l = latest()
-    return jsonify(version=l.get("version"), mod=l.get("mod"), size=l.get("size"), sha256=l.get("sha256"),
-                   download=url_for("download", _external=True), notes=l.get("notes", ""))
+    """What the public launcher's Update button asks. ?mc=26.3 picks the Minecraft version."""
+    l = latest(request.args.get("mc") or None)
+    if not l or not l.get("hosted"):
+        return jsonify(error="no public setup is stored yet"), 404
+    resp = jsonify(minecraft=l["minecraft"], version=l["version"], mod=l.get("mod"), size=l["size"], sha256=l["sha256"],
+                   file="Reliable-Client-Setup.exe", url=url_for("files", path=l["file"], _external=True, _scheme="https"),
+                   date=l.get("date"), notes=l.get("notes", []))
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.route("/api/versions")
+def api_versions():
+    out = []
+    for mc in versions().get("minecraft", []):
+        out.append({"minecraft": mc["id"], "status": mc.get("status"), "releases": [
+            {k: r.get(k) for k in ("version", "mod", "date", "size", "sha256", "notes", "hosted")} for r in mc["releases"]]})
+    return jsonify(out)
 
 
 @app.route("/api/stats")
@@ -164,10 +211,16 @@ def robots():
 
 @app.route("/sitemap.xml")
 def sitemap():
-    pages = ["home", "changelog", "faq"]
+    pages = ["home", "versions_page", "changelog", "faq"]
     body = "".join(f"<url><loc>{url_for(p, _external=True)}</loc></url>" for p in pages)
     return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
                     mimetype="application/xml")
+
+
+@app.route("/latest.json")
+def latest_json():
+    """Same answer as /api/latest, at a short address."""
+    return api_latest()
 
 
 @app.errorhandler(404)

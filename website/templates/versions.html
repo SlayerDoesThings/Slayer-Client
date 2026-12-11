@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Versions - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><h1>Versions</h1>
+  <p>Every public Reliable Client setup, for each Minecraft version. The newest one is what the launcher's <b>Update</b> button installs.</p></section>
+<section class="versions">
+  <div class="vtabs" role="tablist">
+    {% for mc in mcs %}<button role="tab" class="vtab {{ 'on' if loop.first }}" data-mc="{{ mc.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}">
+      {{ mc.name }}{% if mc.status == 'current' %}<em>Current</em>{% endif %}</button>{% endfor %}
+    <button class="vtab soon" disabled title="Comes when Minecraft releases it">Next Minecraft version<em>Soon</em></button>
+  </div>
+  {% for mc in mcs %}
+  <div class="vpanel {{ 'on' if loop.first }}" data-mc="{{ mc.id }}" role="tabpanel">
+    <p class="vmeta">{{ mc.loader }} &middot; {{ mc.releases|length }} release{{ 's' if mc.releases|length != 1 }} &middot; Windows 10 / 11</p>
+    {% for r in mc.releases %}
+    <article class="vrow reveal {{ 'latest' if loop.first }}">
+      <div class="vnum"><b>v{{ r.version }}</b>{% if loop.first %}<span class="tag">Latest</span>{% endif %}</div>
+      <div class="vinfo">
+        <p class="vsub">Reliable Client {{ r.mod }} &middot; {{ r.date }} &middot; {{ size_text(r.size) }}</p>
+        {% if r.notes %}<ul class="lines">{% for n in r.notes %}<li class="add">{{ n }}</li>{% endfor %}</ul>{% endif %}
+        <details class="vsha"><summary>SHA-256</summary><code>{{ r.sha256 }}</code></details>
+      </div>
+      <div class="vget">
+        {% if r.hosted %}<a class="btn {{ '' if loop.first else 'ghost' }}" href="{{ url_for('download_version', mc_id=mc.id, ver=r.version) }}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</a>
+        {% else %}<span class="vgone">No longer hosted</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

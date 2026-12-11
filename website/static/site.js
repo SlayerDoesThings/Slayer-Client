@@ -43,6 +43,10 @@
     mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
     nav.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => nav.classList.remove('open')));
   }
+  document.querySelectorAll('.vtab[data-mc]').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('.vtab[data-mc]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
+    document.querySelectorAll('.vpanel').forEach((p) => p.classList.toggle('on', p.dataset.mc === t.dataset.mc));
+  }));
   const box = document.getElementById('lightbox');
   if (box) {
     document.querySelectorAll('.shot').forEach((f) => f.addEventListener('click', () => {

@@ -3,8 +3,14 @@
 {% block body %}
 <section class="final" style="min-height:60vh">
   <img src="{{ url_for('static', filename='img/cube-192.png') }}" alt="" width="110" height="110">
+  {% if missing %}
+  <h2>This setup isn't on the site right now.</h2>
+  <p class="sub">Grab the newest one on the Versions page, or ask in the Discord.</p>
+  <a class="btn ghost big" href="{{ url_for('versions_page') }}">Versions</a>
+  {% else %}
   <h2>{{ 'Something broke on our side.' if broken else 'This chunk never loaded.' }}</h2>
   <p class="sub">{{ 'Try again in a minute.' if broken else "The page you're looking for isn't here." }}</p>
+  {% endif %}
   <a class="btn big" href="{{ url_for('home') }}">Back home</a>
 </section>
 {% endblock %}
