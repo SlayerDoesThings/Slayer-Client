@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Join - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><span class="role r-guest">Guests</span><h1>Join Reliable Client</h1><p>You're browsing as a guest. Everything on this site is free - an account just unlocks a bit more.</p></section>
+<section class="roles reveal">
+  <div class="rcard"><i class="role r-guest">Guest</i><h3>You, right now</h3><ul><li>Download the launcher</li><li>Versions, updates and FAQ</li><li>Discord and YouTube</li></ul></div>
+  <div class="rcard hi"><i class="role r-player">Player</i><h3>Free account</h3><ul><li>Everything a guest gets</li><li>The Players page: tips, keybinds, what's new</li><li>Friends and status in the launcher</li><li>Same account in the launcher and here</li></ul>
+    <a class="btn" href="{{ url_for('signin', mode='up') }}">Make an account</a></div>
+  <div class="rcard"><i class="role r-tester">Tester</i><h3>Invited</h3><ul><li>Everything a player gets</li><li>Test checklists and known issues</li><li>Try new versions early</li></ul><p class="fine">Ask in the Discord to help test.</p></div>
+  <div class="rcard"><i class="role r-developer">Developer</i><h3>The team</h3><ul><li>Everything testers get</li><li>The developer dashboard</li></ul></div>
+</section>
+<p class="center fine">Already have an account? <a href="{{ url_for('signin') }}">Sign in</a></p>
+{% endblock %}

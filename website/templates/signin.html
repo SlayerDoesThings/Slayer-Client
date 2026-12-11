@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Make an account' if mode == 'up' else 'Sign in' }} - Reliable Client{% endblock %}
+{% block body %}
+<section class="auth-wrap">
+  <div class="auth-card reveal">
+    <img src="{{ url_for('static', filename='img/cube-64.png') }}" alt="" width="54" height="54">
+    <h1 id="authTitle">{{ 'Make an account' if mode == 'up' else 'Sign in' }}</h1>
+    <p class="sub">Use your Reliable Client account - the same one you use in the launcher.</p>
+    {% if not auth_ready %}
+    <p class="note warn">Sign-in isn't switched on yet. Check back soon.</p>
+    {% else %}
+    <form id="authForm" data-key="{{ api_key }}" data-next="{{ next }}" data-mode="{{ mode }}" novalidate>
+      <label class="up-only"{% if mode != 'up' %} hidden{% endif %}>Name<input name="name" autocomplete="nickname" maxlength="32"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Password<input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'up' else 'current-password' }}" required minlength="6"></label>
+      <p class="note" id="authMsg" role="status" hidden></p>
+      <button class="btn big" type="submit" id="authGo">{{ 'Make account' if mode == 'up' else 'Sign in' }}</button>
+    </form>
+    <div class="auth-alt">
+      <button type="button" class="linkish" id="authSwap">{{ 'I already have an account' if mode == 'up' else 'New here? Make an account' }}</button>
+      <button type="button" class="linkish in-only" id="authReset"{% if mode == 'up' %} hidden{% endif %}>Forgot password?</button>
+    </div>
+    <p class="fine">Made your account with Google in the launcher? Type that email and press <b>Forgot password?</b> to set a password for the website.</p>
+    <p class="fine">Your password goes straight to Google's sign-in service - this website never sees it.</p>
+    {% endif %}
+  </div>
+</section>
+<script src="{{ url_for('static', filename='auth.js') }}?v=1"></script>
+{% endblock %}

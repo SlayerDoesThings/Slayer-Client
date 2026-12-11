@@ -9,7 +9,10 @@ import os
 import threading
 from datetime import datetime, timezone
 
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory, url_for
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+
+import accounts
+from accounts import guests_only, requires
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
@@ -24,6 +27,7 @@ LINKS = {
 
 app = Flask(__name__)
 app.config["JSON_SORT_KEYS"] = False
+accounts.init_app(app)
 _lock = threading.Lock()
 
 
@@ -170,6 +174,101 @@ def github():
     return redirect(LINKS["github"], code=302)
 
 
+# ---------------------------------------------------------------- accounts + role pages
+# Guest (not signed in) < Player (any account) < Tester < Developer. Higher roles see everything lower roles see.
+@app.route("/signin")
+@guests_only
+def signin():
+    nxt = request.args.get("next", "")
+    return render_template("signin.html", next=nxt if nxt.startswith("/") and not nxt.startswith("//") else "",
+                           api_key=accounts.CFG.get("firebase_api_key", ""), mode=request.args.get("mode", "in"))
+
+
+@app.route("/auth/session", methods=["POST"])
+def auth_session():
+    """The sign-in page posts the Firebase ID token here; only same-site requests are accepted."""
+    origin = request.headers.get("Origin", "").rstrip("/")
+    if origin and origin not in ("https://" + request.host, "http://" + request.host):
+        abort(403)
+    body = request.get_json(silent=True) or {}
+    acct = accounts.start_session(str(body.get("idToken", "")))
+    if not acct:
+        return jsonify(ok=False, error="Couldn't check that account - try again."), 401
+    return jsonify(ok=True, role=acct["role"], name=acct["name"])
+
+
+@app.route("/signout", methods=["POST"])
+def signout():
+    accounts.check_csrf()
+    session.clear()
+    return redirect(url_for("home"))
+
+
+@app.route("/join")
+@guests_only
+def join():
+    """Guests only: what you get with an account."""
+    return render_template("join.html")
+
+
+@app.route("/account")
+@requires("player")
+def account():
+    return render_template("account.html")
+
+
+@app.route("/players")
+@requires("player")
+def players():
+    return render_template("players.html", newest=(news() or [None])[0])
+
+
+@app.route("/testers")
+@requires("tester")
+def testers():
+    return render_template("testers.html", entries=news()[:3])
+
+
+def _folder_size(path):
+    total = 0
+    for root, _dirs, names in os.walk(path):
+        for n in names:
+            try:
+                total += os.path.getsize(os.path.join(root, n))
+            except OSError:
+                pass
+    return total
+
+
+@app.route("/dev")
+@requires("developer")
+def dev():
+    files = []
+    if os.path.isdir(RELEASES):
+        for root, _dirs, names in os.walk(RELEASES):
+            for n in sorted(names):
+                p = os.path.join(root, n)
+                files.append({"name": os.path.relpath(p, RELEASES), "size": os.path.getsize(p),
+                              "date": datetime.fromtimestamp(os.path.getmtime(p), timezone.utc).strftime("%Y-%m-%d %H:%M")})
+    home_dir = os.path.expanduser("~")
+    used = _folder_size(home_dir)
+    quota = 512 * 1048576
+    head = ""
+    try:
+        with open(os.path.join(HERE, "..", ".git", "HEAD"), encoding="utf-8") as f:
+            ref = f.read().strip()
+        if ref.startswith("ref:"):
+            with open(os.path.join(HERE, "..", ".git", ref[5:]), encoding="utf-8") as f:
+                head = f.read().strip()[:7]
+        else:
+            head = ref[:7]
+    except OSError:
+        pass
+    data = versions()
+    return render_template("dev.html", files=files, used=used, quota=quota, pct=min(100, round(used * 100 / quota)),
+                           st=stats(), mcs=data.get("minecraft", []), head=head, now=datetime.now(timezone.utc))
+
+
 # ---------------------------------------------------------------- small API (the launcher or Discord bots can use it)
 @app.route("/api/latest")
 def api_latest():
@@ -233,6 +332,11 @@ def broken(_e):
     return render_template("404.html", broken=True), 500
 
 
+def g_who_signed_in():
+    from flask import g
+    return g.get("who", {}).get("role", "guest") != "guest"
+
+
 @app.after_request
 def headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -240,7 +344,9 @@ def headers(resp):
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Content-Security-Policy",
                             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-                            "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'")
+                            "connect-src 'self' https://identitytoolkit.googleapis.com; frame-ancestors 'none'; base-uri 'self'")
+    if g_who_signed_in():
+        resp.headers["Cache-Control"] = "private, no-store"
     if request.path.startswith("/static/"):
         resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp

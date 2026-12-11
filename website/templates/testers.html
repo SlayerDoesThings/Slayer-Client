@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Testers - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><span class="role r-tester">Testers</span><h1>Tester corner</h1><p>Thanks for helping. Test new builds before they go public.</p></section>
+<section class="grid2">
+  <div class="panel reveal"><h3>Test checklist</h3><ol class="ticks">
+    <li>Launcher opens, signs in, and the Home page loads.</li>
+    <li>Play starts Minecraft with Reliable Client (Right Shift opens the menu).</li>
+    <li>Join a server, then a singleplayer world. No crash after 5 minutes.</li>
+    <li>Turn a few modules on and off; restart and check they stay.</li>
+    <li>Profiles: make one, add a mod, play it.</li>
+    <li>Update button: says up to date, or updates cleanly.</li></ol></div>
+  <div class="panel reveal"><h3>Reporting</h3><ul class="ticks">
+    <li>Say which launcher and Reliable Client version (Settings - About).</li>
+    <li>Say what you did, what happened, and what you expected.</li>
+    <li>Attach the crash report from the Logs page.</li></ul>
+    <a class="btn" href="{{ url_for('discord') }}" target="_blank" rel="noopener">Report in Discord</a></div>
+  <div class="panel reveal wide"><h3>Recent changes to test</h3>
+    {% for e in entries %}<h4>{{ e.version }}{% if e.title %} - {{ e.title }}{% endif %}</h4><ul class="ticks">{% for l in e.lines[:6] %}<li class="{{ l.kind }}">{{ l.text }}</li>{% endfor %}</ul>{% endfor %}</div>
+</section>
+{% endblock %}

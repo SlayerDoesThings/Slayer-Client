@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Your account - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><h1>Hi, {{ who.name }}</h1><p>{{ who.email }}{% if not who.verified %} - <span class="warn-t">email not verified yet (check your inbox)</span>{% endif %}</p></section>
+<section class="roles one reveal">
+  <div class="rcard hi">
+    <i class="role r-{{ who.role }}">{{ role_name }}</i>
+    <h3>Your role</h3>
+    <p class="sub">Roles are the same as in the launcher. They're handed out by the Reliable Client team.</p>
+    <div class="links">
+      <a class="btn ghost" href="{{ url_for('players') }}">Players page</a>
+      {% if can('tester') %}<a class="btn ghost" href="{{ url_for('testers') }}">Testers page</a>{% endif %}
+      {% if can('developer') %}<a class="btn" href="{{ url_for('dev') }}">Developer dashboard</a>{% endif %}
+    </div>
+  </div>
+</section>
+<form class="center" method="post" action="{{ url_for('signout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost" type="submit">Sign out</button></form>
+<p class="center fine">Changed role recently? Sign out and in again to see it.</p>
+{% endblock %}

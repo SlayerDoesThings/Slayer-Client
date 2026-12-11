@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Players - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><span class="role r-player">Players</span><h1>Player hub</h1><p>For everyone with a Reliable Client account.</p></section>
+<section class="grid2">
+  <div class="panel reveal"><h3>Handy keys</h3>
+    <table class="keys"><tr><td><kbd>Right Shift</kbd></td><td>Reliable Client menu (in game)</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Search anything in the launcher</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>M</kbd></td><td>Mute launcher music</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td>Back / forward in the launcher</td></tr></table></div>
+  <div class="panel reveal"><h3>Tips</h3><ul class="ticks">
+    <li>Make a profile per modpack - each one keeps its own mods and worlds.</li>
+    <li>Give Minecraft 4-6 GB of RAM in Settings; more isn't always faster.</li>
+    <li>Crashed? The Logs page shows the cause and copies a report for Discord.</li>
+    <li>Pick your launcher music in Settings - Sound &amp; Music.</li></ul></div>
+  {% if newest %}<div class="panel reveal wide"><h3>What's new - {{ newest.version }}</h3><ul class="ticks">{% for l in newest.lines[:8] %}<li class="{{ l.kind }}">{{ l.text }}</li>{% endfor %}</ul><a href="{{ url_for('changelog') }}">All updates</a></div>{% endif %}
+  <div class="panel reveal wide"><h3>Found a bug? Got an idea?</h3><p class="sub">Post it in the Discord - #bug-reports or #suggestions.</p><a class="btn" href="{{ url_for('discord') }}" target="_blank" rel="noopener">Open Discord</a></div>
+</section>
+{% endblock %}

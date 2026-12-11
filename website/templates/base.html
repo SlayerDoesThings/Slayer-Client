@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/cube-32.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/cube-192.png') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}?v=8">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -25,11 +25,20 @@
     <a href="{{ url_for('versions_page') }}">Versions</a>
     <a href="{{ url_for('changelog') }}">Updates</a>
     <a href="{{ url_for('faq') }}">FAQ</a>
+    {% if who.role == 'guest' %}<a href="{{ url_for('join') }}">Join</a>{% endif %}
+    {% if can('player') %}<a href="{{ url_for('players') }}" class="role-link">Players</a>{% endif %}
+    {% if can('tester') %}<a href="{{ url_for('testers') }}" class="role-link">Testers</a>{% endif %}
+    {% if can('developer') %}<a href="{{ url_for('dev') }}" class="role-link dev">Developers</a>{% endif %}
   </nav>
   <div class="nav-right">
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <a class="icon-btn yt" href="{{ url_for('youtube') }}" target="_blank" rel="noopener" title="YouTube - Not_SlayerDemon"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
     <a class="icon-btn dc" href="{{ url_for('discord') }}" target="_blank" rel="noopener" title="Discord - Reliable Client HQ"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></a>
+    {% if who.role == 'guest' %}
+    <a class="btn small ghost" href="{{ url_for('signin') }}">Sign in</a>
+    {% else %}
+    <a class="who" href="{{ url_for('account') }}" title="Your account"><span class="av">{{ (who.name or '?')[:1]|upper }}</span><span class="who-txt"><b>{{ who.name }}</b><i class="role r-{{ who.role }}">{{ role_name }}</i></span></a>
+    {% endif %}
     <a class="btn small" href="{{ url_for('download') }}">Download</a>
   </div>
 </header>
@@ -50,6 +59,6 @@
   </div>
   <p class="legal">&copy; {{ year }} Reliable Client. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
 </footer>
-<script src="{{ url_for('static', filename='site.js') }}?v=7"></script>
+<script src="{{ url_for('static', filename='site.js') }}?v=8"></script>
 </body>
 </html>

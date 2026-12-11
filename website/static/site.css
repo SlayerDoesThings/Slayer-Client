@@ -194,3 +194,56 @@ h1 em { display: block; font: 800 clamp(26px, 4vw, 46px) "Segoe UI", sans-serif;
 .vpanel:not(.all) .vrow.old { display: none; }
 .vmore { align-self: center; margin-top: 6px; }
 @media (max-width: 700px) { .vrow { grid-template-columns: 1fr; gap: 10px; } .vget .btn { width: 100%; } }
+
+/* ---------- accounts + roles (Guest / Player / Tester / Developer) ---------- */
+.role { display: inline-block; font: 700 11px/1 "Segoe UI", sans-serif; font-style: normal; letter-spacing: 1.2px; text-transform: uppercase; padding: 5px 9px; border-radius: 99px; border: 1px solid; }
+.r-guest { color: #c9bedb; border-color: rgba(201,190,219,.35); background: rgba(201,190,219,.08); }
+.r-player { color: var(--ok); border-color: rgba(126,224,161,.4); background: rgba(126,224,161,.08); }
+.r-tester { color: var(--warn); border-color: rgba(255,204,102,.4); background: rgba(255,204,102,.08); }
+.r-developer { color: #e0a8ff; border-color: rgba(199,125,255,.55); background: rgba(160,32,240,.18); box-shadow: 0 0 18px -6px var(--p); }
+.nav nav a.role-link { color: var(--pl); } .nav nav a.role-link.dev { color: #e0a8ff; }
+.who { display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 4px; border-radius: 12px; border: 1px solid var(--line); background: rgba(199,125,255,.06); color: var(--text); }
+.who:hover { border-color: var(--line2); color: #fff; }
+.who .av { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, #b44cff, var(--pd)); }
+.who-txt { display: flex; flex-direction: column; line-height: 1.15; } .who-txt b { font-size: 13px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-txt .role { padding: 2px 6px; font-size: 9.5px; margin-top: 3px; align-self: flex-start; }
+.page-head .role { margin-bottom: 6px; }
+.center { text-align: center; } .fine.center, p.center { margin: 10px auto; }
+.warn-t { color: var(--warn); }
+.auth-wrap { min-height: calc(100vh - 230px); display: grid; place-items: center; padding: 40px 16px; }
+.auth-card { width: min(440px, 100%); padding: 32px 30px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line2); backdrop-filter: blur(12px); text-align: center; box-shadow: 0 30px 80px -30px rgba(160,32,240,.6); }
+.auth-card h1 { margin: 10px 0 4px; font-size: 30px; } .auth-card .sub { margin-bottom: 20px; }
+.auth-card img { filter: drop-shadow(0 0 18px rgba(160,32,240,.8)); }
+#authForm { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+#authForm label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--dim); font-weight: 600; }
+#authForm input { font: 15px "Segoe UI", sans-serif; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line2); background: rgba(7,4,12,.7); color: var(--text); outline: none; }
+#authForm input:focus { border-color: var(--pl); box-shadow: 0 0 0 3px rgba(160,32,240,.25); }
+#authForm .btn { margin-top: 6px; border: 0; cursor: pointer; font-family: inherit; } #authForm .btn:disabled { opacity: .6; cursor: wait; }
+.auth-alt { display: flex; justify-content: space-between; gap: 10px; margin: 14px 0 6px; flex-wrap: wrap; }
+.linkish { background: none; border: 0; color: var(--pl); font: 600 13.5px "Segoe UI", sans-serif; cursor: pointer; padding: 0; } .linkish:hover { color: #fff; }
+.note { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: rgba(199,125,255,.08); border: 1px solid var(--line); }
+.note.ok { color: var(--ok); border-color: rgba(126,224,161,.35); } .note.bad { color: var(--bad); border-color: rgba(255,107,138,.4); } .note.warn { color: var(--warn); border-color: rgba(255,204,102,.4); }
+.roles { max-width: min(1300px, 92vw); margin: 10px auto 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.roles.one { max-width: 640px; grid-template-columns: 1fr; }
+.rcard { padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.rcard.hi { border-color: var(--line2); box-shadow: 0 20px 60px -30px var(--p); }
+.rcard h3 { margin: 6px 0 0; } .rcard ul { margin: 4px 0 10px; padding-left: 18px; color: #d6c8e8; } .rcard .btn { margin-top: auto; }
+.rcard .links { display: flex; flex-wrap: wrap; gap: 10px; }
+.grid2 { max-width: min(1300px, 92vw); margin: 10px auto 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { padding: 22px 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.panel.wide { grid-column: 1 / -1; } .panel h3 { margin: 0 0 10px; } .panel h3 small { color: var(--dim); font-weight: 500; } .panel h4 { margin: 12px 0 4px; color: var(--pl); }
+.ticks { margin: 0 0 10px; padding-left: 20px; color: #d6c8e8; } .ticks li { margin: 4px 0; }
+.ticks li.add::marker { color: var(--ok); } .ticks li.del::marker { color: var(--bad); } .ticks li.fix::marker { color: var(--pl); }
+.keys { width: 100%; border-collapse: collapse; } .keys td { padding: 8px 4px; border-bottom: 1px solid var(--line); } .keys td:first-child { white-space: nowrap; width: 1%; padding-right: 16px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; } .tbl th { text-align: left; color: var(--dim); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line2); } .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+code { font: 13px ui-monospace, monospace; color: var(--pl); }
+.wide-head { max-width: min(1300px, 92vw); }
+.statgrid { max-width: min(1300px, 92vw); margin: 10px auto 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.statgrid > div { padding: 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.statgrid b { display: block; font-size: 28px; font-weight: 800; } .statgrid span { color: var(--dim); font-size: 13px; }
+.bar { display: block; height: 6px; border-radius: 99px; background: rgba(199,125,255,.12); margin-top: 8px; overflow: hidden; }
+.bar em { display: block; height: 100%; background: linear-gradient(90deg, var(--pd), var(--pl)); } .bar em.hot { background: linear-gradient(90deg, #c0602a, var(--bad)); }
+@media (max-width: 1100px) { .who-txt { display: none; } .who { padding: 4px; } }
+@media (max-width: 900px) { .roles, .statgrid { grid-template-columns: 1fr 1fr; } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .roles, .statgrid { grid-template-columns: 1fr; } .nav .btn.small.ghost { display: inline-flex; } .tbl th:last-child, .tbl td:last-child { display: none; } }
+#authForm label[hidden], [hidden] { display: none !important; }

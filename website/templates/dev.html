@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Developers - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal wide-head"><span class="role r-developer">Developers</span><h1>Developer dashboard</h1><p>Only Developers can see this page. Server time {{ now.strftime('%Y-%m-%d %H:%M') }} UTC{% if head %} · site commit <code>{{ head }}</code>{% endif %}</p></section>
+<section class="statgrid reveal">
+  <div><b>{{ st.downloads or 0 }}</b><span>Downloads since {{ st.since }}</span></div>
+  <div><b>{{ files|length }}</b><span>Setups stored here</span></div>
+  <div><b>{{ (used / 1048576)|round(0)|int }} MB</b><span>of 512 MB used ({{ pct }}%)</span><i class="bar"><em style="width:{{ pct }}%" class="{{ 'hot' if pct >= 70 else '' }}"></em></i></div>
+  <div><b>{{ mcs|map(attribute='releases')|map('length')|sum }}</b><span>Versions listed</span></div>
+</section>
+<section class="grid2">
+  <div class="panel reveal wide"><h3>Stored setups <small>(~/releases)</small></h3>
+    {% if files %}<table class="tbl"><tr><th>File</th><th>Size</th><th>Stored (UTC)</th></tr>
+    {% for f in files %}<tr><td><code>{{ f.name }}</code></td><td>{{ size_text(f.size) }}</td><td>{{ f.date }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="sub">No setups stored.</p>{% endif %}
+    {% if pct >= 70 %}<p class="note warn">Over 70% of the disk is used - keep fewer old setups (tools/sync_releases.py keep_files).</p>{% endif %}</div>
+  <div class="panel reveal"><h3>Minecraft versions</h3><table class="tbl"><tr><th>Minecraft</th><th>Status</th><th>Newest</th></tr>
+    {% for m in mcs %}<tr><td>{{ m.id }}</td><td>{{ m.status or '' }}</td><td>{{ m.releases[0].version if m.releases else '-' }}</td></tr>{% endfor %}</table></div>
+  <div class="panel reveal"><h3>Update the site</h3><ol class="ticks"><li>Push to GitHub.</li><li>On PythonAnywhere open a Bash console and run <code>~/update-site.sh</code>.</li><li>It pulls, stores new setups and reloads the site.</li></ol>
+    <p class="fine">Free account: press "Run until 1 month from today" on the Web tab once a month.</p></div>
+  <div class="panel reveal"><h3>Roles</h3><p class="sub">Guest &lt; Player &lt; Tester &lt; Developer. Change someone's role in the launcher (Developer accounts). They see it here after signing in again.</p></div>
+</section>
+{% endblock %}

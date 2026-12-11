@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ need }}s only - Reliable Client{% endblock %}
+{% block body %}
+<section class="final" style="min-height:60vh">
+  <img src="{{ url_for('static', filename='img/cube-192.png') }}" alt="" width="110" height="110">
+  <h2>This page is for {{ need }}s.</h2>
+  <p class="sub">You're signed in as a <b class="role r-{{ who.role }}">{{ role_name }}</b>. Roles are handed out by the Reliable Client team - ask in the Discord if you think you should have this one.</p>
+  <a class="btn big" href="{{ url_for('account') }}">Your account</a>
+  <a class="btn ghost big" href="{{ url_for('discord') }}" target="_blank" rel="noopener">Discord</a>
+</section>
+{% endblock %}
