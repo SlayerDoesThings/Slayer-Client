@@ -35,6 +35,8 @@
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  // never leave content hidden (old browsers, background tabs, screen readers)
+  setTimeout(() => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in')), 1800);
 
   const nav = document.querySelector('.nav'), mb = document.getElementById('menuBtn');
   if (mb) {
