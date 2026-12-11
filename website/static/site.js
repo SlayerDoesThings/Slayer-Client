@@ -47,6 +47,10 @@
     document.querySelectorAll('.vtab[data-mc]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
     document.querySelectorAll('.vpanel').forEach((p) => p.classList.toggle('on', p.dataset.mc === t.dataset.mc));
   }));
+  document.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', () => {
+    const p = b.closest('.vpanel'); p.classList.add('all'); b.remove();
+    p.querySelectorAll('.vrow.old').forEach((r) => r.classList.add('in'));
+  }));
   const box = document.getElementById('lightbox');
   if (box) {
     document.querySelectorAll('.shot').forEach((f) => f.addEventListener('click', () => {

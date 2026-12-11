@@ -20,7 +20,8 @@ def main():
     wanted = []
     for mc in data["minecraft"]:
         for r in mc["releases"]:
-            wanted.append((r["date"], r["version"], mc["id"], r))
+            if r.get("source") and r.get("sha256") and r.get("size"):  # older versions are listed only
+                wanted.append((tuple(int(x) for x in r["version"].split(".")), r["version"], mc["id"], r))
     wanted.sort(reverse=True)
     keep_paths = set()
     for i, (_d, ver, mcid, r) in enumerate(wanted):

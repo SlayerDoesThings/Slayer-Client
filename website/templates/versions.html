@@ -13,19 +13,21 @@
   <div class="vpanel {{ 'on' if loop.first }}" data-mc="{{ mc.id }}" role="tabpanel">
     <p class="vmeta">{{ mc.loader }} &middot; {{ mc.releases|length }} release{{ 's' if mc.releases|length != 1 }} &middot; Windows 10 / 11</p>
     {% for r in mc.releases %}
-    <article class="vrow reveal {{ 'latest' if loop.first }}">
+    <article class="vrow reveal {{ 'latest' if loop.first }} {{ 'old' if loop.index > 6 }}">
       <div class="vnum"><b>v{{ r.version }}</b>{% if loop.first %}<span class="tag">Latest</span>{% endif %}</div>
       <div class="vinfo">
-        <p class="vsub">Reliable Client {{ r.mod }} &middot; {{ r.date }} &middot; {{ size_text(r.size) }}</p>
-        {% if r.notes %}<ul class="lines">{% for n in r.notes %}<li class="add">{{ n }}</li>{% endfor %}</ul>{% endif %}
-        <details class="vsha"><summary>SHA-256</summary><code>{{ r.sha256 }}</code></details>
+        <p class="vsub">{% if r.mod %}Reliable Client {{ r.mod }} &middot; {% endif %}{{ r.date }}{% if r.size %} &middot; {{ size_text(r.size) }}{% endif %}</p>
+        {% if r.notes %}<ul class="lines">{% for n in r.notes %}<li class="add">{{ n }}</li>{% endfor %}</ul>
+        {% else %}<p class="vnone">No release notes were saved for this version.</p>{% endif %}
+        {% if r.sha256 %}<details class="vsha"><summary>SHA-256</summary><code>{{ r.sha256 }}</code></details>{% endif %}
       </div>
       <div class="vget">
         {% if r.hosted %}<a class="btn {{ '' if loop.first else 'ghost' }}" href="{{ url_for('download_version', mc_id=mc.id, ver=r.version) }}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</a>
-        {% else %}<span class="vgone">No longer hosted</span>{% endif %}
+        {% else %}<span class="vgone" title="The free site keeps the newest setups only">Archived</span>{% endif %}
       </div>
     </article>
     {% endfor %}
+    {% if mc.releases|length > 6 %}<button class="btn ghost vmore" data-more>Show all {{ mc.releases|length }} versions</button>{% endif %}
   </div>
   {% endfor %}
 </section>

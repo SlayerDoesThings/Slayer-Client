@@ -33,6 +33,206 @@
             "Ctrl+K searches everything, live player counts on Servers",
             "Minecraft's window and taskbar icon is the purple Reliable block"
           ]
+        },
+        {
+          "version": "0.10.0",
+          "mod": "1.67",
+          "date": "2026-12-11",
+          "notes": [
+            "Launcher music: the Reliable soundtrack (Reliable Theme, Reliable Christmas, Netherborn, Builder's Calm, Pixel Rush), Minecraft's music discs and your own songs",
+            "Sound settings: master, music and launcher sounds volume, crossfade, bass, treble, balance",
+            "Music can play quieter or pause while Minecraft runs or the launcher is minimized; Ctrl+M mutes",
+            "Profiles page and Reliable Packs from 0.9.0"
+          ],
+          "size": 101795207,
+          "sha256": "643016a0fab3d49531732b6f828b6beef1f45d9a7102615780b1117d663ea59b",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/3171460b9c795b261605fba109b18e0bc608ca8a/downloads/Reliable-Client-Setup.exe"
+        },
+        {
+          "version": "0.9.0",
+          "mod": "1.67",
+          "date": "2026-12-11",
+          "notes": [
+            "Profiles page: picture tiles, a side panel with stats and Play, and a full profile view (Mods, Worlds, Servers, Screenshots, Notes, Settings)",
+            "New profile wizard with Reliable Packs: Performance, Builder and SMP, or import a .mrpack",
+            "Play time and last played are saved for each profile"
+          ],
+          "size": 92611295
+        },
+        {
+          "version": "0.8.0",
+          "mod": "1.67",
+          "date": "2026-12-11",
+          "notes": [
+            "Ctrl+K searches everything: pages, settings, actions, servers and friends",
+            "Back / forward buttons and a page path in the top bar",
+            "Home: friends with Join and news picture cards",
+            "Servers: banner cards with live player counts",
+            "Mods Browse: sort menu, categories, 'updated' time and a View button",
+            "Settings search and a RAM hint that knows your PC"
+          ],
+          "size": 92599784
+        },
+        {
+          "version": "0.7.0",
+          "mod": "1.67",
+          "date": "2026-12-11",
+          "notes": [
+            "Redesigned launcher with a glass look everywhere",
+            "New Mods tab: search, On / Off filter, clean mod names and version tags",
+            "Nicer Browse cards, Settings 'Jump to' menu, folded update log, friend avatars, Ctrl+F search"
+          ],
+          "size": 92594173
+        },
+        {
+          "version": "0.6.3",
+          "mod": "1.67",
+          "date": "2026-12-11",
+          "notes": [
+            "Friends: see if friends are Online, In game or Playing on a server, and press Join to play with them",
+            "New setting: Show friends which server I'm on",
+            "Includes Reliable Client 1.67 with Disc Music"
+          ],
+          "size": 92781915
+        },
+        {
+          "version": "0.6.2",
+          "mod": "1.66",
+          "date": "2026-12-11",
+          "notes": [
+            "Fixed: browsing CurseForge in the launcher works again"
+          ],
+          "size": 92779548
+        },
+        {
+          "version": "0.6.1",
+          "mod": "1.66",
+          "date": "2026-12-11",
+          "notes": [
+            "Crash reports show a likely cause, with a Report in Discord button",
+            "New installer artwork",
+            "Discord buttons use the working invite",
+            "Includes Reliable Client 1.66: Server-Safe Mode notice, FPS Benchmark, No Hurt Cam and new HUD lines"
+          ],
+          "size": 92789504
+        },
+        {
+          "version": "0.6.0",
+          "mod": "1.65",
+          "date": "2026-12-11",
+          "notes": [
+            "Chat filter for Friends & Chat: Strict, Standard or Swears allowed",
+            "Always blocks hate speech, threats, adult content, scam links and phone numbers or emails",
+            "Spam limit for chat messages"
+          ],
+          "size": 92820508
+        },
+        {
+          "version": "0.5.12",
+          "mod": "1.65",
+          "date": "2026-12-11",
+          "notes": [],
+          "size": 92818782
+        },
+        {
+          "version": "0.5.11",
+          "mod": "1.65",
+          "date": "2026-12-11",
+          "notes": [
+            "The Netherborn title screen has aligned Play and Tools panels, with Singleplayer as the main action",
+            "Larger icons and labels for language, accessibility, Minecraft friends, mods and other shortcuts",
+            "The launcher and Minecraft Discord buttons use the updated community invite"
+          ],
+          "size": 94521610
+        },
+        {
+          "version": "0.5.10",
+          "mod": "1.64",
+          "date": "2026-12-11",
+          "notes": [
+            "Rainbow is available as an animated launcher and in-game HUD accent",
+            "The minimap's border, compass and player marker, plus waypoints, sky, rope and outlines, can use Rainbow",
+            "Includes the Friends fixes, mixed Modrinth and CurseForge profiles, updated profile menu and minimap improvements from 0.5.9"
+          ],
+          "size": 94501136
+        },
+        {
+          "version": "0.5.9",
+          "mod": "1.63",
+          "date": "2026-12-11",
+          "notes": [
+            "Friends shows sent and received requests; adding someone who already sent you a request accepts it",
+            "Create separate modpack profiles, import a Fabric Modrinth pack, and add compatible CurseForge or Modrinth mods to a profile",
+            "The minimap covers more loaded terrain at wide zoom levels and refreshes after changing dimensions",
+            "The account menu has a profile card and copyable IDs"
+          ],
+          "size": 94497078
+        },
+        {
+          "version": "0.5.8",
+          "mod": "1.62",
+          "date": "2026-12-10",
+          "notes": [
+            "Update installs the newest launcher over the old one; once it opens it removes the temporary installer",
+            "Settings, worlds and other mods are kept"
+          ],
+          "size": 94483624
+        },
+        {
+          "version": "0.5.7",
+          "mod": "1.62",
+          "date": "2026-12-10",
+          "notes": [
+            "Account Settings improvements for verified accounts"
+          ],
+          "size": 94477920
+        },
+        {
+          "version": "0.5.6",
+          "mod": "1.62",
+          "date": "2026-12-10",
+          "notes": [
+            "Update checks for the newest stable installer, verifies the download and restarts the launcher after installing",
+            "The reopened launcher applies a newer bundled client mod when Minecraft is closed",
+            "The installer keeps the same download filename"
+          ],
+          "size": 94483015
+        },
+        {
+          "version": "0.5.5",
+          "mod": "1.62",
+          "date": "2026-12-10",
+          "notes": [
+            "Animated eclipse, drifting haze and embers across the menus",
+            "Updated title, pause, Options, Friends & Chat and client tools",
+            "Set Panorama Scroll Speed to Off to freeze the animation"
+          ],
+          "size": 94489596
+        },
+        {
+          "version": "0.5.4",
+          "mod": "",
+          "date": "2026-12-10",
+          "notes": [],
+          "size": 94476990
+        },
+        {
+          "version": "0.5.3",
+          "mod": "",
+          "date": "2026-12-10",
+          "notes": [],
+          "size": 94447045
+        },
+        {
+          "version": "0.4.0",
+          "mod": "",
+          "date": "2026-12-10",
+          "notes": [
+            "Renamed to Reliable Client",
+            "Email and Google accounts",
+            "Built-in FPS Boost and tuned Java settings",
+            "The Reliable Client mod stays off until you switch it on in Mods"
+          ]
         }
       ]
     }

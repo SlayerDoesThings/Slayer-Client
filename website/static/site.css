@@ -189,5 +189,8 @@ h1 em { display: block; font: 800 clamp(26px, 4vw, 46px) "Segoe UI", sans-serif;
 .vsub { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
 .vsha summary { cursor: pointer; color: var(--dim); font-size: 12.5px; margin-top: 10px; }
 .vsha code { display: block; margin-top: 6px; font-size: 11.5px; word-break: break-all; color: #cbbfdc; background: rgba(0,0,0,.3); padding: 8px 10px; border-radius: 8px; }
-.vgone { color: var(--dim); font-size: 13px; }
+.vgone { display: inline-block; color: var(--dim); font-size: 12.5px; padding: 6px 12px; border-radius: 10px; border: 1px dashed var(--line2); }
+.vnone { color: var(--dim); font-size: 14px; margin: 0; font-style: italic; }
+.vpanel:not(.all) .vrow.old { display: none; }
+.vmore { align-self: center; margin-top: 6px; }
 @media (max-width: 700px) { .vrow { grid-template-columns: 1fr; gap: 10px; } .vget .btn { width: 100%; } }
