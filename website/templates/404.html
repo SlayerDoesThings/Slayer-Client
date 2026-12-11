@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Something broke' if broken else 'Not found' }} - Reliable Client{% endblock %}
+{% block body %}
+<section class="final" style="min-height:60vh">
+  <img src="{{ url_for('static', filename='img/cube-192.png') }}" alt="" width="110" height="110">
+  <h2>{{ 'Something broke on our side.' if broken else 'This chunk never loaded.' }}</h2>
+  <p class="sub">{{ 'Try again in a minute.' if broken else "The page you're looking for isn't here." }}</p>
+  <a class="btn big" href="{{ url_for('home') }}">Back home</a>
+</section>
+{% endblock %}

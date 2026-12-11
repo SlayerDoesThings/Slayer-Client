@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Updates - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><h1>Updates</h1><p>Everything that changed in Reliable Client, newest first.</p>
+  <div class="legend"><span class="add">New</span><span class="fix">Changed</span><span class="del">Removed</span></div></section>
+<section class="timeline">
+{% for e in entries %}
+  <details class="entry reveal" {% if loop.index <= 2 %}open{% endif %}>
+    <summary><span class="tag">{{ 'Newest' if e.version == 'Next' else 'v' ~ e.version }}</span><b>{{ e.title }}</b><small>{{ e.lines|length }} changes</small></summary>
+    <ul class="lines">{% for l in e.lines %}<li class="{{ l.kind }}">{{ l.text }}</li>{% endfor %}</ul>
+  </details>
+{% else %}
+  <p class="sub">No updates listed yet.</p>
+{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Reliable Client - Minecraft 26.3 client + launcher{% endblock %}</title>
+<meta name="description" content="Reliable Client: a purple-and-black Minecraft 26.3 Fabric client and launcher. 90+ toggles, FPS boost, minimap, friends, profiles and more. Free, no ads.">
+<meta name="theme-color" content="#0b0612">
+<meta property="og:title" content="Reliable Client">
+<meta property="og:description" content="Purple. Black. Fast. A free Minecraft 26.3 client and launcher - no ads.">
+<meta property="og:image" content="{{ url_for('static', filename='img/og.jpg', _external=True) }}">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/cube-32.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/cube-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}?v=4">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="nav">
+  <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='img/cube-64.png') }}" alt="" width="34" height="34"><span>RELIABLE<b>CLIENT</b></span></a>
+  <nav>
+    <a href="{{ url_for('home') }}#features">Features</a>
+    <a href="{{ url_for('home') }}#launcher">Launcher</a>
+    <a href="{{ url_for('changelog') }}">Updates</a>
+    <a href="{{ url_for('faq') }}">FAQ</a>
+  </nav>
+  <div class="nav-right">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <a class="icon-btn yt" href="{{ url_for('youtube') }}" target="_blank" rel="noopener" title="YouTube - Not_SlayerDemon"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
+    <a class="icon-btn dc" href="{{ url_for('discord') }}" target="_blank" rel="noopener" title="Discord - Reliable Client HQ"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></a>
+    <a class="btn small" href="{{ url_for('download') }}">Download</a>
+  </div>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div><a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='img/cube-64.png') }}" alt="" width="28" height="28"><span>RELIABLE<b>CLIENT</b></span></a>
+      <p>Free Minecraft 26.3 client and launcher. Made by <a href="{{ url_for('youtube') }}" target="_blank" rel="noopener">Not_SlayerDemon</a>.</p></div>
+    <div class="foot-links">
+      <a href="{{ url_for('download') }}">Download{% if ver %} v{{ ver }}{% endif %}</a>
+      <a href="{{ url_for('changelog') }}">Updates</a>
+      <a href="{{ url_for('faq') }}">FAQ</a>
+      <a href="{{ url_for('discord') }}" target="_blank" rel="noopener">Discord</a>
+      <a href="{{ url_for('youtube') }}" target="_blank" rel="noopener">YouTube</a>
+      <a href="{{ url_for('github') }}" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <p class="legal">&copy; {{ year }} Reliable Client. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+<script src="{{ url_for('static', filename='site.js') }}?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}FAQ - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><h1>FAQ</h1><p>Quick answers. Still stuck? Ask in the <a href="{{ url_for('discord') }}" target="_blank" rel="noopener">Discord</a>.</p></section>
+<section class="faq">
+  <details class="reveal" open><summary>Is Reliable Client free?</summary><p>Yes - free, with no ads, no coins and no store.</p></details>
+  <details class="reveal"><summary>Is it a hack client? Will I get banned?</summary><p>No. Reliable Client is a toolkit for players and server operators. Server-Safe Mode pauses anything that changes the world unless you're in singleplayer, an OP, or on a server that runs Reliable Client. Always follow each server's rules.</p></details>
+  <details class="reveal"><summary>What do I need?</summary><p>Windows 10 or 11, Minecraft: Java Edition (bought, signed in with Microsoft) and about 4 GB of free RAM. Reliable Client is for Minecraft 26.3 with Fabric - the launcher installs Fabric and Fabric API for you.</p></details>
+  <details class="reveal"><summary>Windows says "Windows protected your PC"</summary><p>That's SmartScreen, shown for new programs that aren't widely downloaded yet. Press <b>More info</b>, then <b>Run anyway</b>.</p></details>
+  <details class="reveal"><summary>How do I update?</summary><p>Press <b>Update</b> at the top of the launcher. It checks for a new launcher and a new Reliable Client and installs them for you. You can also download the newest setup here and run it over the old one - your settings stay.</p></details>
+  <details class="reveal"><summary>How do I open the menu in game?</summary><p>Press <kbd>Right Shift</kbd>. You can change the key in Minecraft's Controls under "Reliable Client".</p></details>
+  <details class="reveal"><summary>Minecraft crashed - what now?</summary><p>Open the launcher's <b>Logs</b> page. It shows the newest crash report and a likely cause. Press <b>Report in Discord</b> to copy it and post it in #bug-reports.</p></details>
+  <details class="reveal"><summary>Can I use my own mods, packs and shaders?</summary><p>Yes. Browse Modrinth and CurseForge in the launcher's Mods tab, add a .jar from your PC, or import a Modrinth .mrpack. Each profile keeps its own mods and worlds.</p></details>
+  <details class="reveal"><summary>Does the launcher see my Microsoft password?</summary><p>No. You sign in with Microsoft's own sign-in page; the launcher never sees your password.</p></details>
+</section>
+{% endblock %}

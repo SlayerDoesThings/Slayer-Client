@@ -1,0 +1,301 @@
+[
+ {
+  "version": "Next",
+  "title": "Friends in game, Disc Music, Server-Safe Mode",
+  "lines": [
+   "+ Minecraft's window and taskbar icon is now the purple Reliable block",
+   "+ Launcher: Profiles page - picture tiles, a profile view with Mods / Worlds / Servers / Screenshots / Notes, and Reliable Packs (Performance, Builder, SMP)",
+   "+ Launcher music: the Reliable soundtrack (Reliable Theme, Reliable Christmas, Netherborn, Builder's Calm, Pixel Rush), Minecraft's music discs and your own songs - in Settings > Sound & Music",
+   "+ Launcher sound settings: master / music / sounds volume, crossfade, bass, treble, balance, quieter or paused while Minecraft runs, Ctrl+M mute",
+   "+ Launcher: Ctrl+K searches everything, back / forward buttons, friends and news cards on Home, live player counts on Servers",
+   "+ Friends in game: see if friends are Online, In game or Playing on a server - press Join to play with them (launcher + in game)",
+   "+ Disc Music (Utility): Minecraft's music discs as background music in menus and in game - shuffle, in order or one disc",
+   "+ Launcher setting: Show friends which server I'm on (on by default)",
+   "* Reliable Client Build has a new, longer access code",
+   "* Launcher redesign: new Mods tab (search, On / Off filter, clean mod names, version tags), nicer Browse cards, glass look everywhere",
+   "* Launcher: Settings has a Jump to menu, older updates are folded, friends have avatars, calmer background, Ctrl+F searches",
+   "+ Server-Safe Mode: when you join a server, it tells you which toggles are paused there (keeps you from getting banned)",
+   "+ FPS Benchmark (Utility): measures your FPS with FPS Boost off, then on, and shows the % difference",
+   "+ New HUD toggles: Session Time, Saturation, Day Counter",
+   "+ No Hurt Cam (Visual): the screen doesn't shake when you take damage",
+   "+ Launcher: crash reports show a likely cause and have a Report in Discord button",
+   "* Keybinds in Options are now called Reliable Client, new installer artwork",
+   "* Launcher: CurseForge works again in Reliable Client (it now finds the API key saved in Reliable Client Build)",
+   "+ Chat filter for Friends & Chat: Strict, Standard or Swears allowed (pick it at the top of the chat)",
+   "+ Always blocked: hate speech, threats, adult content and scam links (fake Nitro, free Robux)",
+   "+ Emails and phone numbers are hidden so nobody shares personal info by mistake",
+   "* Spam protection: no repeat messages, max 5 messages per 10 seconds, ALL CAPS and letter walls toned down",
+   "* Launcher: Reliable Dev Client is now Reliable Client Build - one test version for the Reliable Team (Developer account + access code)",
+   "* Launcher: fixed Friends & Chat not loading when a wrong Firebase key was saved in Settings"
+  ]
+ },
+ {
+  "version": "1.65",
+  "title": "Netherborn title menu",
+  "lines": [
+   "+ Cleaner Play and Tools panels with larger, labeled shortcuts",
+   "* Updated the community Discord invite"
+  ]
+ },
+ {
+  "version": "1.64",
+  "title": "Rainbow colors",
+  "lines": [
+   "+ Rainbow accent for the client and HUD",
+   "+ Rainbow colors for the minimap, waypoints, sky, rope and outlines"
+  ]
+ },
+ {
+  "version": "1.63",
+  "title": "Wider minimap coverage",
+  "lines": [
+   "+ The minimap samples more loaded terrain as you zoom out",
+   "* Terrain refreshes after dimension changes and long teleports",
+   "* Map exports keep worlds and cave views separate"
+  ]
+ },
+ {
+  "version": "1.62",
+  "title": "Animated Netherborn menus",
+  "lines": [
+   "+ Eclipse, parallax haze and embers across the menus and client tools",
+   "* Shared panels, rounded controls and calmer type across Modules, Friends, HUD and tools",
+   "* Set Panorama Scroll Speed to Off to freeze the background"
+  ]
+ },
+ {
+  "version": "1.61",
+  "title": "Smoother menus and a new Options layout",
+  "lines": [
+   "* Rounded, high-resolution button surfaces with clearer hover and keyboard focus",
+   "* Grouped Options controls and a matching FOV slider"
+  ]
+ },
+ {
+  "version": "1.59",
+  "title": "In-game cursor fix",
+  "lines": [
+   "* Restore the mouse cursor in the Reliable Client menu, HUD editor, and styled Minecraft menus"
+  ]
+ },
+ {
+  "version": "1.57",
+  "title": "Netherborn emblem and FPS Boost controls",
+  "lines": [
+   "+ Client, launcher, and installer icons use the Netherborn Emblem",
+   "+ Toggle mob and chest/sign distance limits, and set the occlusion check interval",
+   "+ Set a particle distance, toggle the particle cap, or pause animated block textures"
+  ]
+ },
+ {
+  "version": "1.55",
+  "title": "Menu polish and Reliable Shaders integration",
+  "lines": [
+   "+ Open Reliable Shaders from the title or pause menu when the companion mod is installed",
+   "* Refined button icons, focus feedback, and animated hover transitions"
+  ]
+ },
+ {
+  "version": "1.52",
+  "title": "Rounded underworld interface",
+  "lines": [
+   "* Rounded controls, offset glass panels, and a new Reliable Client title",
+   "* Inter typography with a fallback for unsupported characters"
+  ]
+ },
+ {
+  "version": "1.51",
+  "title": "Refined menu controls",
+  "lines": [
+   "* Clearer primary actions, compact utility rows, and consistent keyboard focus",
+   "* Title and pause menus use a shared spacing grid"
+  ]
+ },
+ {
+  "version": "1.50",
+  "title": "In-game menus and Friends & Chat",
+  "lines": [
+   "* Title and pause menus group Minecraft actions separately from Reliable Client shortcuts",
+   "+ Auto Wax crafts inventory copper blocks with honeycomb in your 2x2 crafting grid",
+   "* An obsidian cavern panorama moves slowly behind violet fog and rising embers",
+   "+ Open Friends & Chat from the title, pause or Multiplayer menu",
+   "+ Add friends, respond to requests and send private messages using your launcher account",
+   "* Reliable Client menus use a shared accent palette with clearer hover and keyboard-focus states",
+   "* Pause and in-game Options keep the world visible behind a dimmed background"
+  ]
+ },
+ {
+  "version": "1.46",
+  "title": "Faster Hoppers, Auto Craft upgrade, take filter, whole-chunk mining",
+  "lines": [
+   "* Renamed to Reliable Client - a toolkit for server operators, not a hack client (/reliable works as well as /slayer)",
+   "+ Launcher: the Reliable Client mod stays off until you turn it on in Mods",
+   "+ FPS Boost (built in, on by default): skips mobs, chests and signs hidden behind walls or far away, stops particle lag, low FPS when tabbed out",
+   "* Launcher: tuned Java memory settings for fewer lag spikes",
+   "+ Discord button in the launcher and in game (title screen, pause menu, Multiplayer)",
+   "+ Accounts: roles - Player (everyone), Tester and Developer, shown in the launcher and on the website",
+   "+ Launcher: Reliable Client accounts - sign in with email or Google, confirm email, reset password",
+   "+ Launcher: direct launch like Lunar - sign in with Microsoft once and Play starts Minecraft itself (needs an approved App ID)",
+   "+ Launcher: browse and install mods, datapacks, resource packs and shaders from Modrinth and CurseForge together",
+   "+ Multiplayer menu: Start Server button - opens your Aternos page so you can press Start",
+   "+ Launcher: Start button on your server card - then it waits and joins you as soon as the server is online",
+   "* Every menu before you join a world (title screen, worlds, create world, options, packs...) has the purple & black look",
+   "+ Auto Trade (Auto): opens the villagers around you and sells to them for emeralds by itself",
+   "+ Auto Trade: Unlimited Trades - sold-out trades are reset so you can keep trading forever",
+   "+ Auto Book Finder (Auto): re-rolls a librarian (breaks and puts back its lectern) until it sells the book you want",
+   "+ Minimap: every Lunar minimap option - Scale, Map Width/Height in chunks, Map Zoom, Border colour/opacity/thickness",
+   "+ Minimap: Compass colour + shadow, Player Marker colour + size, Entity Marker opacity/size/shadow, Distant Waypoints",
+   "+ Minimap: Clock with AM/PM or 24h, preset biome colours, Fit Text To Width, Save Map As Picture (PNG of everything explored)",
+   "* Minimap: round by default - N/E/S/W letters around the edge, exact coordinates, day + time, biome in blue, darker at night",
+   "* Minimap: Lunar look - real biome colours for grass, leaves and water, soft hill shading, sharper picture",
+   "* Minimap: thin dark Lunar border, white arrow for you, red N, coordinates + facing in a dark bar",
+   "+ Minimap: settings for Arrow or Face, Purple Border, and E/S/W letters",
+   "+ Auto Craft: turning it on opens a crafting table anywhere (no block needed), plus a 3x3 button in your inventory",
+   "+ Auto Shulker (Auto): puts the items you pick (gold ingots, diamonds, ores...) into a shulker in your inventory",
+   "* Ore & Block Miner: drops never vanish any more - a full inventory drops the rest at your feet",
+   "* Ore & Block Miner: work in singleplayer without cheats (drops worked out like a real pickaxe)",
+   "+ Player AI (Movement): walks by itself with pathfinding like Baritone - jumps, drops, swims and digs",
+   "+ Player AI: go to a player by name (and keep following), a biome you pick, or a Nether / Ruined / End portal",
+   "+ Player AI: far biomes and portals are found with /locate (singleplayer or op)",
+   "+ Slayer's Purple Gear texture pack is built in and turns on by itself (purple diamond, purple & black netherite)",
+   "+ New Reliable Client Launcher (Windows app): press Play and it installs Fabric + Reliable Client and opens Minecraft",
+   "+ Launcher: pick a server and Minecraft joins it as soon as it opens",
+   "+ Multiplayer menu restyled: purple background, purple buttons, glowing outline on the picked server",
+   "+ Multiplayer menu: Menu button and Rejoin button for the last server you played on",
+   "+ Mob AI Control (God Powers): mobs walk to you with pathfinding, or freeze / unfreeze within 100+ blocks",
+   "+ Mob AI Control: pick all mobs, hostile, passive, or one kind like cows",
+   "+ New Miners category: Ore Miner, Block Miner, Excavator, Tunneller, Vein Miner, Tree Feller",
+   "* Faster Hoppers works in singleplayer without cheats (it couldn't before)",
+   "+ Faster Hoppers works as op on a normal server too (speeds up the hoppers near you)",
+   "* Tunneller works in singleplayer without cheats, and as op on any server (your own server too)",
+   "+ Ore & Block Miner safeguard: nothing within 250 blocks of your waypoints gets mined (radius 50-1000)",
+   "+ Protected blocks get a green outline and the safe area's edge is drawn in green",
+   "* Safeguard: chests / beds only protect their chunk near your waypoints (dungeons & villages far away can be mined) - or Everywhere / Off",
+   "+ Ore & Block Miner safeguard: chunks with chests, beds, furnaces, crafting tables... are never mined (shown in green)",
+   "+ Chests: ↓ Take button with a ⚙ filter - Matching (what you carry), Valuables, Ores, Food, Blocks, Gear, Like Hand",
+   "+ Ore & Block Miner: Whole Chunks mode - mines every match in your chunk(s), bottom of the world to the top",
+   "+ Faster Hoppers: every hopper moves items 2x, 4x or 8x faster (singleplayer & Reliable Client servers)",
+   "+ Auto Craft: craft up to 3 items, Compress To Blocks mode, up to 10 batches per tick, stop at an amount",
+   "+ Auto Craft: can craft 2x2 recipes without opening anything",
+   "+ Player inventory viewer: put your own items into their inventory or ender chest (right-click = give a copy)",
+   "* Player inventory viewer: works in singleplayer without cheats, on yourself too, and says why if the server doesn't answer"
+  ]
+ },
+ {
+  "version": "1.34",
+  "title": "God Powers, Infection, Rope, Block X-Ray, faster Undo and Auto Build",
+  "lines": [
+   "+ New category: God Powers/Tools - only unlocks when you're operator (or cheats on in singleplayer)",
+   "+ Infection: place Crying Obsidian and the land turns purple and black, spreading up to 100 blocks",
+   "+ Infection: 4 looks, speed, depth, kills plants, infects trees, purple particles, can be undone",
+   "* Player Panel, Mob Spawner, Teleport Here and Spyglass Tools moved to God Powers/Tools",
+   "+ Auto Torch: places torches evenly as you walk (choose the spacing; 12 = fewest that still stop mob spawns)",
+   "+ Auto Torch: Light Up Area mode - lights every dark spot in a radius, several torches at once (op: far spots too)",
+   "+ Game Rules menu (God Powers): every game rule as an on/off switch or a number box, with search",
+   "+ Player Panel: Inventory button - see a player's inventory, armour and ender chest, take or copy items (op)",
+   "* Elytra Flight works as op (your own server): steer with W/A/S/D, Space up, Shift down, hover, auto start",
+   "* Ore & Block Miner: up to 400 blocks/second and 96 block radius (much faster scanning)",
+   "+ Ore & Block Miner: Fortune III, Silk Touch or your own tool's drops, straight into your inventory",
+   "* Magnet Smooth Pull: items fly to you in an arc instead of teleport steps",
+   "* Auto Place no longer mines concrete it didn't place itself (your concrete builds are safe)",
+   "+ New Auto category: every Auto toggle in one place (Auto Tool, Eat, Fish, Farm, Torch, Place, Armor...)",
+   "+ Auto Place: concrete powder into water (and mines the concrete back) - a concrete farm",
+   "+ Auto Place: concrete goes every 2 blocks, 1 block under the water's surface, so the water stays",
+   "+ Auto Place: plants the flower / sapling in your hand on every free spot, or fills floor holes with blocks",
+   "+ Block Miner: Chest Minecarts & Chest Boats - breaks them and brings you the cart and all the loot",
+   "+ Block X-Ray: Chests (normal, trapped and copper chests)",
+   "+ Block X-Ray: End Portal Frames (shows how many already have eyes)",
+   "* Sort Inv also sorts your hotbar (weapons, tools and food go there first)",
+   "+ Sort button in your own inventory (E) too",
+   "* Auto toggles never right-click crafting tables, chests, furnaces, doors... (Auto Torch, Bridge Builder, Air Place, Auto Farm)",
+   "* Auto Eat never opens the block or villager you're looking at while it eats",
+   "* Auto Farm harvests and replants up to 4 crops at once (setting)",
+   "* Mob Aura hits up to 4 mobs at once by default, now also in singleplayer without cheats and on Reliable Client servers",
+   "+ Dark Spots: shows where mobs can spawn - red = dark, yellow = only at night",
+   "+ ESP: chest & hopper minecarts, chest boats, TNT minecarts, other boats/carts, item frames, armor stands, end crystals",
+   "* The menu remembers where you were: page, scroll, open settings and search - even after restarting",
+   "+ World Edit: wand (left/right-click corners) + //set, //replace, //walls, //clear, //copy, //paste, //expand, //undo",
+   "* Death Waypoint works even when Death Coords is off",
+   "* God Mode, Night Vision, Infinite Food and Speed come back after you die or drink milk (op)",
+   "* Auto Armor never puts on pumpkins or heads, avoids cursed armour, ignores Curse of Binding",
+   "* Auto Eat never wastes golden apples on hunger; eats one when your health is low (setting)",
+   "* AutoFish starts by itself, recasts if nothing bites, swaps rods before one breaks",
+   "* Auto Craft skips big recipes in your 2x2 inventory grid instead of failing over and over",
+   "* Magnet no longer pulls arrows that are flying at you",
+   "* Vein Miner: normal and deepslate ores are the same vein",
+   "* Tree Feller: only real trees (with leaves), one wood type - your log builds are safe",
+   "* No Mob Spawning and No Fire Spread work on servers where you're op",
+   "+ Mob Spawner: every mob in the game, with search",
+   "+ Auto Farm: melons, pumpkins, cocoa and sweet berries",
+   "* Freecam: if you disconnect while in it, you're put back where you were when you rejoin",
+   "+ Mob Aura knocks away shulker bullets before they hit you (no levitation)",
+   "+ Mob Aura waits for shulkers to open their shell, then hits (closed = almost no damage)",
+   "+ Rope: hold a lead and right-click a boat or minecart to tie it to you - it follows you",
+   "+ Rope: length, pull speed, up to 10 ropes, chain mode (a train of minecarts / boats)",
+   "+ Rope: ride a boat or minecart and the tied ones keep up with it; players inside get pulled along",
+   "+ Rope: smooth push movement - stops at walls, minecarts stay on their rails",
+   "+ Rope: unsticks vehicles caught behind blocks, remembers ropes after relogging, rope colours",
+   "* Undo and Auto Build merge matching blocks into big /fill commands - way fewer commands, way faster",
+   "* Auto Build speed now goes up to 2000 blocks/second (default 200)",
+   "* Undo runs at full speed",
+   "+ Block X-Ray: outlines the block you pick through walls, with count and nearest distance",
+   "+ Block X-Ray: any ore or block type, or the block you're looking at; colours, fill and tracer lines",
+   "* Ore Miner and Block Miner stay on until you turn them off",
+   "* They keep searching when nothing is left nearby, and start again as you move",
+   "* They stay on after leaving the world or restarting the game",
+   "* Block Miner waits for you to look at a block instead of turning off"
+  ]
+ },
+ {
+  "version": "1.25",
+  "title": "Lunar minimap, Mob Aura rework, dropdowns",
+  "lines": [
+   "+ Update Log page in the menu (you're reading it)",
+   "+ Minimap rebuilt Lunar-style: rotates with you, circle or square, 4 sizes",
+   "+ Minimap zoom with = and - (24 to 128 blocks across)",
+   "+ Minimap N/E/S/W letters, cave mode underground, water depth, chunk grid",
+   "+ Minimap shows your face, player faces + names, mob heads, waypoints on the edge",
+   "+ Minimap coordinates and biome underneath",
+   "* Minimap no longer drops your FPS",
+   "* Every pick-one setting is now a dropdown with search",
+   "* Mob Aura reworked: priority, mobs per hit, criticals, best weapon, never-hit list",
+   "* Mob Aura never hits zombified piglins, villagers, golems or calm endermen",
+   "+ Enderman Look (100 block radius, keeps your camera still)",
+   "+ Auto Craft: pick any recipe from your recipe book",
+   "* Magnet: bigger radius, Smooth Pull, filters, XP and arrows",
+   "+ Block Miner (logs, dirt, sand, stone and more); Ore Miner is ores only now",
+   "+ Spyglass Tools: teleport, TNT or lightning where you look (op)",
+   "* Auto Armor keeps checking all the time instead of once",
+   "- Kits removed"
+  ]
+ },
+ {
+  "version": "1.23",
+  "title": "Big admin and building update",
+  "lines": [
+   "+ Chest Sort buttons: Sort, Take All, Put All, Matching, Sort Inv",
+   "+ Schematic preview: layers, transparency, block colours, outline box",
+   "+ Schematic Auto Build with undo (op)",
+   "+ Player Panel, Mob Spawner, Area Tool, Excavator, Paste Area (op)",
+   "+ Bridge Builder, Fast Place, Auto Farm, Auto Totem, Freecam",
+   "+ Tree Feller and Vein Miner (op)",
+   "+ Undo for big op edits (last 10)",
+   "+ Shulker box preview in tooltips",
+   "* Op commands are sent at a safe rate and their chat spam is hidden"
+  ]
+ },
+ {
+  "version": "Earlier",
+  "title": "The first versions",
+  "lines": [
+   "+ Purple and black click menu with search, categories and keybinds",
+   "+ Edit HUD: move every HUD element where you want",
+   "+ Flight with speed controls, No Fall, Boat Flight, Elytra speed keys",
+   "+ Waypoints with colours, death points and navigation",
+   "+ ESP for players, mobs and chests (singleplayer / op / Reliable Client servers)",
+   "+ Auto Tool, Auto Eat, Auto Fish, Air Place, Ore Miner",
+   "+ Teleport Here for any entity (op)",
+   "+ Auto Smelt, Auto Armor, Magnet"
+  ]
+ }
+]

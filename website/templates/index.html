@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <div class="hero-text reveal">
+    <div class="pill"><i></i>Minecraft 26.3 &middot; Fabric{% if ver %} &middot; Launcher v{{ ver }}{% endif %}</div>
+    <h1><span>RELIABLE</span><em>CLIENT</em></h1>
+    <p class="lead">Purple. Black. Fast. A Minecraft client and launcher that sets up Fabric, mods and your server for you - free, with no ads.</p>
+    <div class="cta">
+      <a class="btn big" href="{{ url_for('download') }}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+      <a class="btn ghost big" href="{{ url_for('discord') }}" target="_blank" rel="noopener">Join the Discord</a>
+    </div>
+    <p class="fine">{% if ver %}Version {{ ver }}{% endif %}{% if mod_ver %} &middot; Reliable Client {{ mod_ver }}{% endif %}{% if size %} &middot; {{ size }}{% endif %} &middot; Windows 10 / 11{% if downloads %} &middot; {{ "{:,}".format(downloads) }} downloads{% endif %}</p>
+  </div>
+  <div class="hero-art reveal">
+    <div class="glow"></div>
+    <img src="{{ url_for('static', filename='img/cube-512.png') }}" alt="Reliable Client" width="420" height="420">
+  </div>
+</section>
+
+<section class="strip reveal">
+  <div><b>90+</b><span>toggles</span></div>
+  <div><b>1 click</b><span>Fabric + mods setup</span></div>
+  <div><b>0</b><span>ads or coins</span></div>
+  <div><b>Free</b><span>forever</span></div>
+</section>
+
+<section id="features" class="block">
+  <h2 class="reveal">Inside the game</h2>
+  <p class="sub reveal">Press <kbd>Right Shift</kbd> in Minecraft to open the Reliable menu.</p>
+  <div class="cards">
+    <article class="card reveal"><div class="ico">&#9889;</div><h3>FPS Boost</h3><p>Smoother frames, plus an FPS Benchmark that measures the difference on your PC.</p></article>
+    <article class="card reveal"><div class="ico">&#128506;</div><h3>Minimap &amp; HUD</h3><p>Minimap, coordinates, ping, session time, day counter and more - turn each one on or off.</p></article>
+    <article class="card reveal"><div class="ico">&#9874;</div><h3>Building &amp; mining</h3><p>World editing, building and mining helpers for singleplayer and servers you run.</p></article>
+    <article class="card reveal"><div class="ico">&#128101;</div><h3>Friends in game</h3><p>See who's online or which server they're on, and press Join to play with them.</p></article>
+    <article class="card reveal"><div class="ico">&#127925;</div><h3>Disc Music</h3><p>Minecraft's music discs as background music in menus and in game.</p></article>
+    <article class="card reveal"><div class="ico">&#128737;</div><h3>Server-Safe Mode</h3><p>Not a hack client: server-side tools only work in singleplayer, as OP, or on servers with Reliable Client.</p></article>
+  </div>
+</section>
+
+<section id="launcher" class="block">
+  <h2 class="reveal">The launcher</h2>
+  <p class="sub reveal">Everything before you press Play - in the Reliable purple.</p>
+  <div class="shots">
+    <figure class="shot big reveal"><img src="{{ url_for('static', filename='img/shot-home.jpg') }}" alt="Launcher home" loading="lazy"><figcaption><b>Home</b> Big Play button, friends with Join, your server's status and the latest news.</figcaption></figure>
+    <figure class="shot reveal"><img src="{{ url_for('static', filename='img/shot-profiles.jpg') }}" alt="Profiles page" loading="lazy"><figcaption><b>Profiles</b> Picture tiles, Reliable Packs (Performance, Builder, SMP) and a full profile view.</figcaption></figure>
+    <figure class="shot reveal"><img src="{{ url_for('static', filename='img/shot-mods-browse.jpg') }}" alt="Mod browser" loading="lazy"><figcaption><b>Mods</b> Search Modrinth and CurseForge together, filter by category, install in one click.</figcaption></figure>
+    <figure class="shot reveal"><img src="{{ url_for('static', filename='img/shot-servers.jpg') }}" alt="Servers" loading="lazy"><figcaption><b>Servers</b> Your servers with live player counts - Play joins as soon as Minecraft opens.</figcaption></figure>
+    <figure class="shot reveal"><img src="{{ url_for('static', filename='img/shot-music.jpg') }}" alt="Music settings" loading="lazy"><figcaption><b>Music</b> The Reliable soundtrack, Minecraft's discs or your own songs - with full sound settings.</figcaption></figure>
+    <figure class="shot reveal"><img src="{{ url_for('static', filename='img/shot-cmdk.jpg') }}" alt="Ctrl+K search" loading="lazy"><figcaption><b>Ctrl+K</b> Type anything - a page, a setting, a mod or "repair" - and go straight there.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="reveal">Get playing in 3 steps</h2>
+  <div class="steps">
+    <div class="step reveal"><span>1</span><h3>Download</h3><p>Get <b>Reliable-Client-Setup.exe</b>. If SmartScreen shows, press <i>More info</i> then <i>Run anyway</i>.</p></div>
+    <div class="step reveal"><span>2</span><h3>Install</h3><p>Next, Install, Finish. The launcher opens by itself.</p></div>
+    <div class="step reveal"><span>3</span><h3>Press Play</h3><p>Fabric, Fabric API and Reliable Client install for you. Right Shift opens the menu.</p></div>
+  </div>
+</section>
+
+{% if newest %}
+<section class="block">
+  <h2 class="reveal">What's new</h2>
+  <div class="news reveal">
+    <div class="news-head"><span class="tag">{{ 'Newest' if newest.version == 'Next' else 'v' ~ newest.version }}</span><b>{{ newest.title }}</b></div>
+    <ul class="lines">{% for l in newest.lines[:8] %}<li class="{{ l.kind }}">{{ l.text }}</li>{% endfor %}</ul>
+    <a class="more" href="{{ url_for('changelog') }}">See every update &rarr;</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="block social reveal">
+  <a class="soc dc" href="{{ url_for('discord') }}" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+    <div><b>Reliable Client HQ</b><span>Updates first, bug reports, help and the community. Join on Discord.</span></div></a>
+  <a class="soc yt" href="{{ url_for('youtube') }}" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>
+    <div><b>Not_SlayerDemon</b><span>Videos, showcases and what's coming next. Subscribe on YouTube.</span></div></a>
+</section>
+
+<section class="final reveal">
+  <img src="{{ url_for('static', filename='img/cube-192.png') }}" alt="" width="110" height="110">
+  <h2>Ready when you are.</h2>
+  <a class="btn big" href="{{ url_for('download') }}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Reliable Client{% if ver %} v{{ ver }}{% endif %}</a>
+</section>
+<div class="lightbox" id="lightbox" hidden><img alt=""><p></p></div>
+{% endblock %}
