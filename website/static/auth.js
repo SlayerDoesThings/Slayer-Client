@@ -111,6 +111,36 @@ function accountPage() {
     } catch (_) {}
     return null;
   }
+  // ask Google again whether the email is verified now, and tell the website (it only checks at sign-in)
+  async function freshToken(askPassword) {
+    let token = savedToken();
+    if (token) return token;
+    if (!askPassword) return null;
+    if (pw.hidden) { pw.hidden = false; pw.focus(); say('Type your password, then press the button again.'); return null; }
+    if (!pw.value) { pw.focus(); say('Type your password first.', 'warn'); return null; }
+    const j = await idt('signInWithPassword', { email: EMAIL, password: pw.value, returnSecureToken: true });
+    pw.value = ''; pw.hidden = true;
+    try { sessionStorage.setItem('rc.idt', JSON.stringify({ t: j.idToken, e: EMAIL, at: Date.now() })); } catch (_) {}
+    return j.idToken;
+  }
+  async function recheck(askPassword) {
+    const token = await freshToken(askPassword);
+    if (!token) return false;
+    const r = await fetch('/auth/session', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: token }) });
+    const s = await r.json().catch(() => ({}));
+    if (r.status === 401) { try { sessionStorage.removeItem('rc.idt'); } catch (_) {} if (askPassword) { pw.hidden = false; say('Sign-in ran out - type your password.', 'warn'); } return false; }
+    if (s.verified) { say('Verified! Updating your account...', 'ok'); setTimeout(() => location.reload(), 700); return true; }
+    if (askPassword) say("Google says it isn't verified yet. Open the newest email and click its link, then try again.", 'warn');
+    return false;
+  }
+  const check = document.getElementById('verifyCheck');
+  check.addEventListener('click', async () => {
+    check.disabled = true;
+    try { await recheck(true); } catch (e) { say(e.message, 'bad'); } finally { check.disabled = false; }
+  });
+  recheck(false).catch(() => {}); // quiet check when the page opens
+
   let cooldown = 0;
   btn.addEventListener('click', async () => {
     if (Date.now() < cooldown) return say('Already sent - check your inbox and spam folder.', 'warn');
@@ -133,5 +163,5 @@ function accountPage() {
       say(e.message, 'bad');
     } finally { btn.disabled = false; }
   });
-  pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+  pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') (savedToken() ? btn : check).click(); });
 }

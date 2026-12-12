@@ -194,7 +194,7 @@ def auth_session():
     acct = accounts.start_session(str(body.get("idToken", "")))
     if not acct:
         return jsonify(ok=False, error="Couldn't check that account - try again."), 401
-    return jsonify(ok=True, role=acct["role"], name=acct["name"])
+    return jsonify(ok=True, role=acct["role"], name=acct["name"], verified=acct["verified"])
 
 
 @app.route("/signout", methods=["POST"])
