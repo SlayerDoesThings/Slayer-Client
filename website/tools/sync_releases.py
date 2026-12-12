@@ -16,19 +16,24 @@ ROOT = os.path.expanduser("~/releases")
 
 def main():
     data = json.load(open(os.path.join(HERE, "data", "versions.json"), encoding="utf-8"))
-    keep = int(data.get("keep_files", 3))
+    keep = int(data.get("keep_files", 2))
     wanted = []
     for mc in data["minecraft"]:
         for r in mc["releases"]:
             if r.get("source") and r.get("sha256") and r.get("size"):  # older versions are listed only
                 wanted.append((tuple(int(x) for x in r["version"].split(".")), r["version"], mc["id"], r))
     wanted.sort(reverse=True)
-    keep_paths = set()
-    for i, (_d, ver, mcid, r) in enumerate(wanted):
+    wanted = wanted[:keep]
+    keep_paths = {os.path.join(ROOT, mcid, f"Reliable-Client-Setup-{ver}.exe") for _d, ver, mcid, _r in wanted}
+    # remove old setups (and half-finished downloads) FIRST, so a new one fits on the small free disk
+    for base, _dirs, files in os.walk(ROOT):
+        for f in files:
+            p = os.path.join(base, f)
+            if p not in keep_paths:
+                os.remove(p)
+                print("removed old", p)
+    for _d, ver, mcid, r in wanted:
         path = os.path.join(ROOT, mcid, f"Reliable-Client-Setup-{ver}.exe")
-        if i >= keep:
-            continue
-        keep_paths.add(path)
         if os.path.exists(path) and os.path.getsize(path) == r["size"]:
             print("ok      ", mcid, ver)
             continue
@@ -53,12 +58,6 @@ def main():
             continue
         os.replace(tmp, path)
         print("  stored", path)
-    for base, _dirs, files in os.walk(ROOT):
-        for f in files:
-            p = os.path.join(base, f)
-            if p not in keep_paths:
-                os.remove(p)
-                print("removed old", p)
 
 
 if __name__ == "__main__":
