@@ -8,6 +8,19 @@
       "status": "current",
       "releases": [
         {
+          "version": "0.10.3",
+          "mod": "1.70",
+          "date": "2026-12-12",
+          "size": 101930166,
+          "sha256": "2f6a0c44ad3be61fb92efeb91eb2ef1db5877c95ee2a1567771f6eb2518a4f6c",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/08fa84b358a19c221bbe3ae2e1c8521be1a024ed/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "Server-Safe Mode: Minimap player / mob markers, Mob Counter and NoRender's Blind / Darkness only work in singleplayer, on servers where you're op, or on Reliable Client servers",
+            "Reliable Client 1.70 built in",
+            "Updates for the public launcher come only from reliabledeveloper.pythonanywhere.com"
+          ]
+        },
+        {
           "version": "0.10.2",
           "mod": "1.69",
           "date": "2026-12-11",
