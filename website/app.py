@@ -345,6 +345,98 @@ def api_dev_latest():
     return resp
 
 
+# ---------------------------------------------------------------- Build publishing (owner accounts only)
+# The Build launcher uploads a new Build setup by itself, in pieces (PythonAnywhere limits request sizes):
+#   POST /api/dev/upload/start {version, size, sha256} -> {id}
+#   PUT  /api/dev/upload/<id>/<n>   (piece n, up to 8 MB, in order)
+#   POST /api/dev/upload/<id>/finish -> checks size + SHA-256, files it under ~/dev-builds and lists it on /builds
+UPLOAD_PIECE = 8 * 1048576
+UPLOAD_MAX = 200 * 1048576
+
+
+def _owner_from_bearer():
+    acct = _dev_from_bearer()
+    return acct if acct and acct["email"] in accounts.OWNERS else None
+
+
+def _upload_path(uid):
+    if not re.fullmatch(r"[a-f0-9]{32}", uid):
+        abort(404)
+    return os.path.join(DEV_BUILDS, ".upload-" + uid)
+
+
+@app.route("/api/dev/upload/start", methods=["POST"])
+def api_dev_upload_start():
+    if not _owner_from_bearer():
+        return jsonify({"error": "owner accounts only"}), 403
+    j = request.get_json(silent=True) or {}
+    ver, size, sha = str(j.get("version", "")), j.get("size"), str(j.get("sha256", "")).lower()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", ver) or not isinstance(size, int) or not 0 < size <= UPLOAD_MAX \
+            or not re.fullmatch(r"[a-f0-9]{64}", sha):
+        return jsonify({"error": "bad request"}), 400
+    if any(b["version"] == ver and b["local"] for b in dev_builds()):
+        return jsonify({"error": "already there", "done": True}), 409
+    os.makedirs(DEV_BUILDS, exist_ok=True)
+    os.chmod(DEV_BUILDS, 0o700)
+    # drop unfinished uploads older than a day
+    import time as _t
+    for n in os.listdir(DEV_BUILDS):
+        p = os.path.join(DEV_BUILDS, n)
+        if n.startswith(".upload-") and _t.time() - os.path.getmtime(p) > 86400:
+            os.remove(p)
+    import secrets as _s
+    uid = _s.token_hex(16)
+    with open(_upload_path(uid), "wb"):
+        pass
+    with open(_upload_path(uid) + ".json", "w") as f:
+        json.dump({"version": ver, "size": size, "sha256": sha, "notes": str(j.get("notes", ""))[:500]}, f)
+    return jsonify({"id": uid, "piece": UPLOAD_PIECE})
+
+
+@app.route("/api/dev/upload/<uid>/<int:n>", methods=["PUT"])
+def api_dev_upload_piece(uid, n):
+    if not _owner_from_bearer():
+        return jsonify({"error": "owner accounts only"}), 403
+    p = _upload_path(uid)
+    if not os.path.exists(p + ".json"):
+        abort(404)
+    meta = json.load(open(p + ".json"))
+    data = request.get_data(cache=False)
+    have = os.path.getsize(p)
+    if have != n * UPLOAD_PIECE or not data or len(data) > UPLOAD_PIECE or have + len(data) > meta["size"]:
+        return jsonify({"error": "wrong piece", "have": have}), 409
+    with open(p, "ab") as f:
+        f.write(data)
+    return jsonify({"have": have + len(data)})
+
+
+@app.route("/api/dev/upload/<uid>/finish", methods=["POST"])
+def api_dev_upload_finish(uid):
+    if not _owner_from_bearer():
+        return jsonify({"error": "owner accounts only"}), 403
+    p = _upload_path(uid)
+    if not os.path.exists(p + ".json"):
+        abort(404)
+    meta = json.load(open(p + ".json"))
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    if os.path.getsize(p) != meta["size"] or h.hexdigest() != meta["sha256"]:
+        os.remove(p)
+        os.remove(p + ".json")
+        return jsonify({"error": "the upload didn't match its size / SHA-256 - try again"}), 400
+    os.remove(p + ".json")
+    import subprocess
+    import sys
+    out = subprocess.run([sys.executable, os.path.join(HERE, "tools", "add_dev_build.py"), p, meta["version"], meta["notes"]],
+                         capture_output=True, text=True, timeout=120)
+    if out.returncode != 0:
+        return jsonify({"error": "couldn't file it: " + (out.stderr or out.stdout)[-300:]}), 500
+    return jsonify({"ok": True, "version": meta["version"]})
+
+
 @app.route("/api/dev/file/<ver>")
 def api_dev_file(ver):
     """The Build setup itself, only with a fresh signed link from /api/dev/latest."""
