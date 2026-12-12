@@ -214,7 +214,7 @@ def join():
 @app.route("/account")
 @requires("player")
 def account():
-    return render_template("account.html")
+    return render_template("account.html", api_key=accounts.CFG.get("firebase_api_key", ""))
 
 
 @app.route("/players")

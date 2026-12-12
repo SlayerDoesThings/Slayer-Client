@@ -247,3 +247,7 @@ code { font: 13px ui-monospace, monospace; color: var(--pl); }
 @media (max-width: 900px) { .roles, .statgrid { grid-template-columns: 1fr 1fr; } .grid2 { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .roles, .statgrid { grid-template-columns: 1fr; } .nav .btn.small.ghost { display: inline-flex; } .tbl th:last-child, .tbl td:last-child { display: none; } }
 #authForm label[hidden], [hidden] { display: none !important; }
+.rcard.verify { border-color: rgba(255,204,102,.4); gap: 10px; }
+.rcard.verify input { width: 100%; font: 15px "Segoe UI", sans-serif; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line2); background: rgba(7,4,12,.7); color: var(--text); outline: none; box-sizing: border-box; }
+.rcard.verify input:focus { border-color: var(--pl); box-shadow: 0 0 0 3px rgba(160,32,240,.25); }
+.rcard.verify .note { width: 100%; box-sizing: border-box; } .rcard.verify .btn { margin-top: 4px; border: 0; cursor: pointer; font-family: inherit; }

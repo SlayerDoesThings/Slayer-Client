@@ -1,5 +1,6 @@
 /* Reliable Client website sign-in. Email + password go straight to Firebase (Google); the site only gets the ID token. */
 (() => {
+  accountPage();
   const form = document.getElementById('authForm');
   if (!form) return;
   const KEY = form.dataset.key;
@@ -72,6 +73,8 @@
       });
       const s = await r.json().catch(() => ({}));
       if (!r.ok || !s.ok) throw new Error(s.error || 'Something went wrong - try again.');
+      // kept for about an hour in this tab only, so the account page can resend the verification email
+      try { sessionStorage.setItem('rc.idt', JSON.stringify({ t: j.idToken, e: email, at: Date.now() })); } catch (_) {}
       say('Welcome, ' + s.name + '!', 'ok');
       location.href = form.dataset.next || '/account';
     } catch (err) {
@@ -80,3 +83,55 @@
     }
   });
 })();
+
+/* Account page: "Resend verification email" for accounts whose email isn't verified yet. */
+function accountPage() {
+  const box = document.getElementById('verifyBox');
+  const out = document.getElementById('signoutForm');
+  if (out) out.addEventListener('submit', () => { try { sessionStorage.removeItem('rc.idt'); } catch (_) {} });
+  if (!box) return;
+  const KEY = box.dataset.key, EMAIL = box.dataset.email;
+  const IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  const btn = document.getElementById('verifyBtn'), pw = document.getElementById('verifyPw');
+  const msg = document.getElementById('verifyMsg');
+  const say = (t, k) => { msg.textContent = t; msg.className = 'note ' + (k || ''); msg.hidden = !t; };
+  const NICE = { TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many emails sent - wait a few minutes and try again.',
+    INVALID_LOGIN_CREDENTIALS: 'Wrong password.', INVALID_PASSWORD: 'Wrong password.', INVALID_ID_TOKEN: 'Sign-in ran out - type your password.' };
+  async function idt(action, body) {
+    const r = await fetch(IDT + action + '?key=' + encodeURIComponent(KEY), { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const c = String((j.error && j.error.message) || r.status).split(' ')[0]; throw new Error(NICE[c] || c); }
+    return j;
+  }
+  function savedToken() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem('rc.idt') || 'null');
+      if (s && s.e === EMAIL && Date.now() - s.at < 50 * 60 * 1000) return s.t;
+    } catch (_) {}
+    return null;
+  }
+  let cooldown = 0;
+  btn.addEventListener('click', async () => {
+    if (Date.now() < cooldown) return say('Already sent - check your inbox and spam folder.', 'warn');
+    let token = savedToken();
+    btn.disabled = true;
+    try {
+      if (!token) {
+        if (pw.hidden) { pw.hidden = false; pw.focus(); say('Type your password, then press the button again.'); return; }
+        if (!pw.value) { pw.focus(); return say('Type your password first.', 'warn'); }
+        const j = await idt('signInWithPassword', { email: EMAIL, password: pw.value, returnSecureToken: true });
+        token = j.idToken; pw.value = '';
+        try { sessionStorage.setItem('rc.idt', JSON.stringify({ t: token, e: EMAIL, at: Date.now() })); } catch (_) {}
+      }
+      say('Sending...');
+      await idt('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: token });
+      pw.hidden = true; cooldown = Date.now() + 60000;
+      say('Sent to ' + EMAIL + '. Click the link in it, then sign out and in again here.', 'ok');
+    } catch (e) {
+      if (/INVALID_ID_TOKEN|TOKEN_EXPIRED|ran out/.test(e.message)) { try { sessionStorage.removeItem('rc.idt'); } catch (_) {} pw.hidden = false; }
+      say(e.message, 'bad');
+    } finally { btn.disabled = false; }
+  });
+  pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+}
