@@ -271,6 +271,10 @@ def dev():
                            st=stats(), mcs=data.get("minecraft", []), head=head, now=datetime.now(timezone.utc))
 
 
+# Private Drive folder "Reliable Client Build - Developers only" (opens only for accounts it is shared with)
+DEV_DRIVE_FOLDER = "1VEBuS4hP0YCVN0xKRKtMyANFHaMJZcf6"
+
+
 def dev_builds():
     """Reliable Client Build installers (developers only). Kept in the private ~/.reliable-site.json, never in git:
     "dev_builds": [{"version": "0.10.2", "drive_id": "...", "size": 101937063, "sha256": "...", "date": "2026-12-12"}]
@@ -281,7 +285,7 @@ def dev_builds():
             continue
         local = re.fullmatch(r"Reliable-Client-Build-Setup-\d+\.\d+\.\d+\.exe", str(b.get("file", ""))) \
             and os.path.isfile(os.path.join(DEV_BUILDS, b["file"]))
-        if local or re.fullmatch(r"[A-Za-z0-9_-]{10,100}", str(b.get("drive_id", ""))):
+        if local or re.fullmatch(r"[A-Za-z0-9_-]{10,100}", str(b.get("drive_id", ""))) or b.get("drive") is True:
             out.append({**b, "local": bool(local)})
     out.sort(key=lambda b: tuple(int(x) for x in b["version"].split(".")), reverse=True)
     return out
@@ -296,7 +300,9 @@ def dev_build(ver):
             if b["local"]:
                 return send_from_directory(DEV_BUILDS, b["file"], as_attachment=True,
                                            download_name="Reliable-Client-Build-Setup.exe", max_age=0)
-            return redirect("https://drive.google.com/file/d/" + b["drive_id"] + "/view")
+            if b.get("drive_id"):
+                return redirect("https://drive.google.com/file/d/" + b["drive_id"] + "/view")
+            return redirect("https://drive.google.com/drive/folders/" + DEV_DRIVE_FOLDER)
     abort(404)
 
 
