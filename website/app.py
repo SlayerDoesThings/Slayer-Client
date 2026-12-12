@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 REPO = "SlayerDoesThings/Slayer-Client"
 RELEASES = os.path.expanduser("~/releases")
+DEV_BUILDS = os.path.expanduser("~/dev-builds")   # Reliable Client Build setups: private, never in git, never in static/
 
 LINKS = {
     "discord": "https://discord.gg/Cb5YBtZjfT",
@@ -276,9 +277,12 @@ def dev_builds():
     The files live in a private Google Drive folder, so the Drive link only opens for accounts the folder is shared with."""
     out = []
     for b in accounts.load_config().get("dev_builds", []):
-        if isinstance(b, dict) and re.fullmatch(r"\d+\.\d+\.\d+", str(b.get("version", ""))) \
-                and re.fullmatch(r"[A-Za-z0-9_-]{10,100}", str(b.get("drive_id", ""))):
-            out.append(b)
+        if not isinstance(b, dict) or not re.fullmatch(r"\d+\.\d+\.\d+", str(b.get("version", ""))):
+            continue
+        local = re.fullmatch(r"Reliable-Client-Build-Setup-\d+\.\d+\.\d+\.exe", str(b.get("file", ""))) \
+            and os.path.isfile(os.path.join(DEV_BUILDS, b["file"]))
+        if local or re.fullmatch(r"[A-Za-z0-9_-]{10,100}", str(b.get("drive_id", ""))):
+            out.append({**b, "local": bool(local)})
     out.sort(key=lambda b: tuple(int(x) for x in b["version"].split(".")), reverse=True)
     return out
 
@@ -286,10 +290,77 @@ def dev_builds():
 @app.route("/dev/build/<ver>")
 @requires("developer")
 def dev_build(ver):
-    """Developers only: sends you to the private Drive file for that Build version."""
+    """Developers only: downloads that Build version (kept privately on this site; older ones may be on Drive)."""
     for b in dev_builds():
         if b["version"] == ver:
+            if b["local"]:
+                return send_from_directory(DEV_BUILDS, b["file"], as_attachment=True,
+                                           download_name="Reliable-Client-Build-Setup.exe", max_age=0)
             return redirect("https://drive.google.com/file/d/" + b["drive_id"] + "/view")
+    abort(404)
+
+
+@app.route("/builds")
+@requires("developer")
+def builds_page():
+    """Developers only: every Reliable Client Build version to download."""
+    return render_template("builds.html", builds=dev_builds())
+
+
+# ---------------------------------------------------------------- Build launcher updates (developers only)
+def _dev_from_bearer():
+    """The Build launcher sends its Firebase ID token; only verified developers get an answer."""
+    h = request.headers.get("Authorization", "")
+    if not h.startswith("Bearer "):
+        return None
+    tok = h[7:].strip()
+    acct = accounts.check_token(tok)
+    if not acct or not acct["verified"] or accounts.read_role(acct, tok) != "developer":
+        return None
+    return acct
+
+
+def _sign(ver, exp):
+    import hashlib
+    import hmac
+    key = accounts.CFG.get("secret_key", "").encode()
+    return hmac.new(key, f"dev-build|{ver}|{exp}".encode(), hashlib.sha256).hexdigest()
+
+
+@app.route("/api/dev/latest")
+def api_dev_latest():
+    """Newest Build setup for the Build launcher. Needs a developer's token; the download link works for 15 minutes."""
+    if not _dev_from_bearer():
+        return jsonify({"error": "developers only"}), 403
+    local = [b for b in dev_builds() if b["local"]]
+    if not local:
+        return jsonify({"error": "no build yet"}), 404
+    b = local[0]
+    import time as _t
+    exp = int(_t.time()) + 900
+    url = url_for("api_dev_file", ver=b["version"], e=exp, s=_sign(b["version"], exp), _external=True, _scheme="https")
+    resp = jsonify({"version": b["version"], "file": "Reliable-Client-Build-Setup.exe", "size": b.get("size"),
+                    "sha256": b.get("sha256"), "date": b.get("date"), "notes": b.get("notes", ""), "url": url})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/api/dev/file/<ver>")
+def api_dev_file(ver):
+    """The Build setup itself, only with a fresh signed link from /api/dev/latest."""
+    import hmac
+    import time as _t
+    try:
+        exp = int(request.args.get("e", "0"))
+    except ValueError:
+        abort(403)
+    sig = request.args.get("s", "")
+    if exp < _t.time() or not hmac.compare_digest(sig, _sign(ver, exp)):
+        abort(403)
+    for b in dev_builds():
+        if b["version"] == ver and b["local"]:
+            return send_from_directory(DEV_BUILDS, b["file"], as_attachment=True,
+                                       download_name="Reliable-Client-Build-Setup.exe", max_age=0)
     abort(404)
 
 

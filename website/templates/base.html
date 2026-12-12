@@ -29,6 +29,7 @@
     {% if can('player') %}<a href="{{ url_for('players') }}" class="role-link">Players</a>{% endif %}
     {% if can('tester') %}<a href="{{ url_for('testers') }}" class="role-link">Testers</a>{% endif %}
     {% if can('developer') %}<a href="{{ url_for('dev') }}" class="role-link dev">Developers</a>{% endif %}
+    {% if can('developer') %}<a href="{{ url_for('builds_page') }}" class="role-link dev">Builds</a>{% endif %}
   </nav>
   <div class="nav-right">
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">&#9776;</button>
