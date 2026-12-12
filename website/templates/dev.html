@@ -9,6 +9,16 @@
   <div><b>{{ mcs|map(attribute='releases')|map('length')|sum }}</b><span>Versions listed</span></div>
 </section>
 <section class="grid2">
+  <div class="panel reveal wide buildcard"><h3>Reliable Client Build <span class="role r-developer">Developers only</span></h3>
+    <p class="sub">The test version of the launcher for the Reliable Team. It still needs a Developer account and the access code when you open it. Never share the installer.</p>
+    {% if builds %}
+    {% set b = builds[0] %}
+    <div class="buildrow"><div><b>Build {{ b.version }}</b><span>{{ size_text(b.size) if b.size else '' }}{% if b.date %} · {{ b.date }}{% endif %}</span>
+      {% if b.sha256 %}<small>SHA-256 <code>{{ b.sha256[:16] }}…</code></small>{% endif %}</div>
+      <a class="btn" href="{{ url_for('dev_build', ver=b.version) }}" target="_blank" rel="noopener">Download Build {{ b.version }}</a></div>
+    {% if builds|length > 1 %}<details><summary>Older Builds</summary><table class="tbl">{% for o in builds[1:] %}<tr><td>Build {{ o.version }}</td><td>{{ size_text(o.size) if o.size else '' }}</td><td><a href="{{ url_for('dev_build', ver=o.version) }}" target="_blank" rel="noopener">Download</a></td></tr>{% endfor %}</table></details>{% endif %}
+    <p class="fine">Opens the file in Google Drive. It only opens for Google accounts the "Reliable Client Build - Developers only" folder is shared with - ask Not_SlayerDemon to add you.</p>
+    {% else %}<p class="note warn">No Build installer added yet.</p>{% endif %}</div>
   <div class="panel reveal wide"><h3>Stored setups <small>(~/releases)</small></h3>
     {% if files %}<table class="tbl"><tr><th>File</th><th>Size</th><th>Stored (UTC)</th></tr>
     {% for f in files %}<tr><td><code>{{ f.name }}</code></td><td>{{ size_text(f.size) }}</td><td>{{ f.date }}</td></tr>{% endfor %}</table>

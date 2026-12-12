@@ -6,6 +6,7 @@ The public launcher asks /api/latest for updates. Update everything: run ~/updat
 """
 import json
 import os
+import re
 import threading
 from datetime import datetime, timezone
 
@@ -265,8 +266,31 @@ def dev():
     except OSError:
         pass
     data = versions()
-    return render_template("dev.html", files=files, used=used, quota=quota, pct=min(100, round(used * 100 / quota)),
+    return render_template("dev.html", builds=dev_builds(), files=files, used=used, quota=quota, pct=min(100, round(used * 100 / quota)),
                            st=stats(), mcs=data.get("minecraft", []), head=head, now=datetime.now(timezone.utc))
+
+
+def dev_builds():
+    """Reliable Client Build installers (developers only). Kept in the private ~/.reliable-site.json, never in git:
+    "dev_builds": [{"version": "0.10.2", "drive_id": "...", "size": 101937063, "sha256": "...", "date": "2026-12-12"}]
+    The files live in a private Google Drive folder, so the Drive link only opens for accounts the folder is shared with."""
+    out = []
+    for b in accounts.load_config().get("dev_builds", []):
+        if isinstance(b, dict) and re.fullmatch(r"\d+\.\d+\.\d+", str(b.get("version", ""))) \
+                and re.fullmatch(r"[A-Za-z0-9_-]{10,100}", str(b.get("drive_id", ""))):
+            out.append(b)
+    out.sort(key=lambda b: tuple(int(x) for x in b["version"].split(".")), reverse=True)
+    return out
+
+
+@app.route("/dev/build/<ver>")
+@requires("developer")
+def dev_build(ver):
+    """Developers only: sends you to the private Drive file for that Build version."""
+    for b in dev_builds():
+        if b["version"] == ver:
+            return redirect("https://drive.google.com/file/d/" + b["drive_id"] + "/view")
+    abort(404)
 
 
 # ---------------------------------------------------------------- small API (the launcher or Discord bots can use it)

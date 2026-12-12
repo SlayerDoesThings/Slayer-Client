@@ -251,3 +251,8 @@ code { font: 13px ui-monospace, monospace; color: var(--pl); }
 .rcard.verify input { width: 100%; font: 15px "Segoe UI", sans-serif; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line2); background: rgba(7,4,12,.7); color: var(--text); outline: none; box-sizing: border-box; }
 .rcard.verify input:focus { border-color: var(--pl); box-shadow: 0 0 0 3px rgba(160,32,240,.25); }
 .rcard.verify .note { width: 100%; box-sizing: border-box; } .rcard.verify .btn { margin-top: 4px; border: 0; cursor: pointer; font-family: inherit; }
+.buildcard { border-color: rgba(199,125,255,.55); box-shadow: 0 24px 70px -35px var(--p); }
+.buildcard h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.buildrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; margin: 8px 0 10px; border-radius: 14px; background: rgba(160,32,240,.08); border: 1px solid var(--line); flex-wrap: wrap; }
+.buildrow > div { display: flex; flex-direction: column; gap: 3px; } .buildrow b { font-size: 18px; } .buildrow span, .buildrow small { color: var(--dim); font-size: 13px; }
+.buildcard details { margin: 6px 0 8px; } .buildcard summary { cursor: pointer; color: var(--pl); font-weight: 600; }
