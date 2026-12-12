@@ -8,6 +8,21 @@
       "status": "current",
       "releases": [
         {
+          "version": "0.10.9",
+          "mod": "1.79",
+          "date": "2026-12-12",
+          "size": 102206190,
+          "sha256": "4fd3fe7ca16ea6b06b6b14aa3c8d7da1aad2fa27a5fa27bb7059e2fae59363af",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/092f3b01935f70ef3cfa1e184743d47285ac53f4/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "New: play other Minecraft versions (26.4 back to 1.7.10) from the version box on the home page - they open through the Minecraft Launcher",
+            "Menus and HUD look like normal Minecraft again, with Reliable Client, Friends and Shaders buttons in the top-left corner",
+            "New animated Reliable Client loading screen when the game starts",
+            "Launcher checks for updates every minute and fixes found in a full check-up",
+            "Reliable Client 1.79 built in"
+          ]
+        },
+        {
           "version": "0.10.4",
           "mod": "1.70",
           "date": "2026-12-12",
