@@ -8,6 +8,18 @@
       "status": "current",
       "releases": [
         {
+          "version": "0.10.10",
+          "mod": "1.79",
+          "date": "2026-12-12",
+          "size": 102201804,
+          "sha256": "cd39f1ffc27db9c2635eb40a222d171aa3f8ef0537b24a0391adc82ecf3f7641",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/b365c4441a500321a0c3446ecaeec30a9802c883/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "Fixed: the music player's record now spins only while music is playing",
+            "Reliable Client 1.79 built in"
+          ]
+        },
+        {
           "version": "0.10.9",
           "mod": "1.79",
           "date": "2026-12-12",
