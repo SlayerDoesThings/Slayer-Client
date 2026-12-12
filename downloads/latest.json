@@ -1,11 +1,11 @@
 {
   "launcher": {
-    "version": "0.10.2",
+    "version": "0.10.3",
     "file": "Reliable-Client-Setup.exe",
-    "size": 101927446,
-    "sha256": "d8f200887918ae5c5c45333b61d6b4a3a7cfdd936e99f47255b3f2fd75b6bd3a",
-    "mod": "1.69",
-    "notes": "Updates now come from the Reliable Client website (reliabledeveloper.pythonanywhere.com)."
+    "size": 101930166,
+    "sha256": "2f6a0c44ad3be61fb92efeb91eb2ef1db5877c95ee2a1567771f6eb2518a4f6c",
+    "mod": "1.70",
+    "notes": "Server-Safe Mode locks the minimap radar, Mob Counter and NoRender Blind/Darkness on normal servers. Updates come from reliabledeveloper.pythonanywhere.com."
   },
-  "published": "2026-12-11"
+  "published": "2026-12-12"
 }
