@@ -428,12 +428,15 @@ def api_dev_upload_finish(uid):
         os.remove(p + ".json")
         return jsonify({"error": "the upload didn't match its size / SHA-256 - try again"}), 400
     os.remove(p + ".json")
-    import subprocess
-    import sys
-    out = subprocess.run([sys.executable, os.path.join(HERE, "tools", "add_dev_build.py"), p, meta["version"], meta["notes"]],
-                         capture_output=True, text=True, timeout=120)
-    if out.returncode != 0:
-        return jsonify({"error": "couldn't file it: " + (out.stderr or out.stdout)[-300:]}), 500
+    # filed in-process (under the web server sys.executable is uWSGI, not Python)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("add_dev_build", os.path.join(HERE, "tools", "add_dev_build.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        mod.add(p, meta["version"], meta["notes"])
+    except Exception as e:  # keep the upload so it can be filed by hand
+        return jsonify({"error": "couldn't file it: " + str(e)[:300]}), 500
     return jsonify({"ok": True, "version": meta["version"]})
 
 
