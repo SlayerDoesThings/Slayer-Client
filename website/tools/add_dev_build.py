@@ -3,16 +3,18 @@
     python3 add_dev_build.py ~/dev-builds/Reliable-Client-Build-Setup.exe 0.10.6 ["notes"]
 
 Renames it to Reliable-Client-Build-Setup-<version>.exe in ~/dev-builds (never served publicly), records size + SHA-256
-in ~/.reliable-site.json ("dev_builds"), and keeps only the newest setup on the server so the 512 MB disk stays
-under half full. Older Builds stay listed as "in Google Drive" (the owner's Build launcher copies every Build into the
-private Drive folder "Reliable Client Build - Developers only").
+in ~/.reliable-site.json ("dev_builds"). Every Build stays on the server. Only if the 512 MB disk would go over
+75% are the oldest Builds (never the newest) removed from the server; they stay listed as copies in the private
+Drive folder "Reliable Client Build - Developers only" (the owner's Build launcher copies every Build there).
+Old public setups are kept off the server first (sync_releases.py keeps only the newest public setup).
 """
 import hashlib, json, os, re, sys
 from datetime import date
 
 DEV = os.path.expanduser("~/dev-builds")
 CFG = os.path.expanduser("~/.reliable-site.json")
-KEEP = 1
+QUOTA = 512 * 1024 * 1024
+LIMIT = 0.75
 
 def add(src, ver, notes=""):
     """Files a Build setup; returns a one-line summary. Raises ValueError on a bad version."""
@@ -42,13 +44,25 @@ def _trim(builds):
     builds.sort(key=lambda b: tuple(int(x) for x in b["version"].split(".")), reverse=True)
     # keep the newest KEEP local setups; older local files are deleted (they stay listed as Drive copies)
     local = [b for b in builds if b.get("file")]
-    for old in local[KEEP:]:
+    while len(local) > 1 and _disk_used() > LIMIT * QUOTA:
+        old = local.pop()          # the oldest Build on the server
         p = os.path.join(DEV, old["file"])
         if os.path.exists(p):
             os.remove(p)
         old.pop("file", None)
-        old["drive"] = True       # the copy in the Drive folder
-    return builds[:12]
+        old["drive"] = True        # the copy in the Drive folder
+    return builds
+
+
+def _disk_used():
+    total = 0
+    for base, _dirs, files in os.walk(os.path.expanduser("~")):
+        for f in files:
+            try:
+                total += os.lstat(os.path.join(base, f)).st_size
+            except OSError:
+                pass
+    return total
 
 
 def _save(builds, cfg):
