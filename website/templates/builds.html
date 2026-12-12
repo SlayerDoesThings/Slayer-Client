@@ -25,5 +25,5 @@
 {% endif %}
 <section class="panel reveal"><h3>Adding a new Build</h3>
   <p class="fine">Put the setup in <code>~/dev-builds</code> on PythonAnywhere and run <code>python3 ~/Slayer-Client/website/tools/add_dev_build.py ~/dev-builds/&lt;file&gt; &lt;version&gt;</code>.
-  It records the size and SHA-256, keeps the two newest setups and deletes older ones.</p></section>
+  It records the size and SHA-256. Every Build stays on the server; only if the disk would go over 75% is the oldest moved off (it stays listed as a Google Drive copy).</p></section>
 {% endblock %}
