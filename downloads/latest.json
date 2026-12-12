@@ -1,11 +1,11 @@
 {
   "launcher": {
-    "version": "0.10.4",
+    "version": "0.10.9",
     "file": "Reliable-Client-Setup.exe",
-    "size": 101928511,
-    "sha256": "0e6b81fdd02bc491b134681f0edc8763794977ef38ada079e04404ce903508c8",
-    "mod": "1.70",
-    "notes": "Fixed: the Update button now really uses the Reliable Client website (reliabledeveloper.pythonanywhere.com/versions)."
+    "size": 102206190,
+    "sha256": "4fd3fe7ca16ea6b06b6b14aa3c8d7da1aad2fa27a5fa27bb7059e2fae59363af",
+    "mod": "1.79",
+    "notes": "Play other Minecraft versions, normal-Minecraft menus and HUD, new loading screen, Reliable Client 1.79."
   },
   "published": "2026-12-12"
 }
