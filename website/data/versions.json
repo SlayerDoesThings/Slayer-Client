@@ -8,6 +8,19 @@
       "status": "current",
       "releases": [
         {
+          "version": "0.10.4",
+          "mod": "1.70",
+          "date": "2026-12-12",
+          "size": 101928511,
+          "sha256": "0e6b81fdd02bc491b134681f0edc8763794977ef38ada079e04404ce903508c8",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/23e5c8ab5d4f605c3eca896a48f02008a6d9f3d8/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "Fixed: the Update button now finds new versions on the Reliable Client website (reliabledeveloper.pythonanywhere.com/versions) - no GitHub",
+            "Fixed: launcher status checks work again",
+            "Settings > Updates says where updates come from and opens the Versions page"
+          ]
+        },
+        {
           "version": "0.10.3",
           "mod": "1.70",
           "date": "2026-12-12",
