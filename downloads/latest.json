@@ -1,11 +1,11 @@
 {
   "launcher": {
-    "version": "0.10.9",
+    "version": "0.10.10",
     "file": "Reliable-Client-Setup.exe",
-    "size": 102206190,
-    "sha256": "4fd3fe7ca16ea6b06b6b14aa3c8d7da1aad2fa27a5fa27bb7059e2fae59363af",
+    "size": 102201804,
+    "sha256": "cd39f1ffc27db9c2635eb40a222d171aa3f8ef0537b24a0391adc82ecf3f7641",
     "mod": "1.79",
-    "notes": "Play other Minecraft versions, normal-Minecraft menus and HUD, new loading screen, Reliable Client 1.79."
+    "notes": "Fixed: the music player's record spins only while music is playing."
   },
   "published": "2026-12-12"
 }
