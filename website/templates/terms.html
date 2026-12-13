@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Terms - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><h1>Terms of Service</h1><p>Last updated 13 December 2026</p></section>
+<section class="legal reveal">
+  <p>Hey - this is the deal for using Reliable Client (the launcher, the Minecraft mod, this website and the Discord app). I kept it short on purpose.</p>
+
+  <h2>Using it</h2>
+  <p>Reliable Client is free. You can use it, share the download link and make videos with it. Please don't re-upload the launcher or the mod somewhere else as your own, or sell it.</p>
+  <p>You need your own copy of Minecraft: Java Edition. Reliable Client isn't made by Mojang or Microsoft and isn't connected to them.</p>
+
+  <h2>Servers and other players</h2>
+  <p>Follow the rules of the servers you play on. Reliable Client isn't a hack client, and the tools that change the world only work in singleplayer, when you're OP, or on servers that run Reliable Client. If you get banned somewhere for breaking a server's rules, that's on you, not me.</p>
+  <p>Be decent in friends and chat. No harassment, hate, scams or anything illegal. I can remove accounts that do that.</p>
+
+  <h2>Your account</h2>
+  <p>You're responsible for what happens on your Reliable Client account, so don't share it. You can delete it any time from the launcher (Settings → Account → Delete account).</p>
+  <p>Developer and tester builds are for the people they're given to. Don't pass them on.</p>
+
+  <h2>No guarantees</h2>
+  <p>I make this in my free time. It's provided "as is" - I do my best, but things can break, and I can't promise it'll always work or always be around. Back up your worlds. I'm not liable for lost worlds, crashes or anything else that goes wrong from using it, as far as the law allows.</p>
+
+  <h2>Changes</h2>
+  <p>If these terms change, I'll update the date at the top and mention it in the Discord. Using Reliable Client after that means you're fine with the new version.</p>
+
+  <h2>Questions</h2>
+  <p>Ask in the <a href="{{ url_for('discord') }}" target="_blank" rel="noopener">Reliable Client Discord</a>. Also see the <a href="{{ url_for('privacy') }}">Privacy Policy</a>.</p>
+</section>
+{% endblock %}

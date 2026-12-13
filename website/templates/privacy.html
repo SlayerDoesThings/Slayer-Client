@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Privacy - Reliable Client{% endblock %}
+{% block body %}
+<section class="page-head reveal"><h1>Privacy Policy</h1><p>Last updated 13 December 2026</p></section>
+<section class="legal reveal">
+  <p>Short version: Reliable Client only keeps what it needs to make accounts, friends and chat work. No ads, no tracking, and I don't sell anything to anyone.</p>
+
+  <h2>If you don't make an account</h2>
+  <p>You can use the launcher and the mod without a Reliable Client account. Your settings, profiles and mods stay on your own PC. The launcher still asks this website if there's an update, and like any website, the host keeps normal server logs (your IP address and the time) for a short while.</p>
+
+  <h2>If you make an account</h2>
+  <p>Accounts are stored with Google Firebase. For each account it keeps:</p>
+  <ul>
+    <li>your email address and the username you pick</li>
+    <li>your role (player, tester or developer)</li>
+    <li>your friends list and friend requests</li>
+    <li>the chat messages you send to friends</li>
+    <li>whether you're online or in game, and which server you're on (you can turn the server part off in Settings)</li>
+  </ul>
+  <p>Only you and the friends you add can see your messages and status. I only look at accounts if something's been reported or to fix a problem.</p>
+
+  <h2>Minecraft and Microsoft</h2>
+  <p>When you sign in to Minecraft, you do it on Microsoft's own page. The launcher never sees your password, and the sign-in it gets back is saved only on your PC.</p>
+
+  <h2>Discord</h2>
+  <p>If Discord status is on, the launcher tells the Discord app on your PC that you're playing (and which server), so it shows on your profile. That goes straight to Discord on your computer - it isn't sent to me. You can turn it off in Settings → Game.</p>
+
+  <h2>Mods and downloads</h2>
+  <p>When you browse or download mods, the launcher talks to Modrinth and CurseForge. Their own privacy policies apply to that.</p>
+
+  <h2>Deleting your stuff</h2>
+  <p>Delete your account in the launcher (Settings → Account → Delete account) and it's removed. Want your old messages wiped too, or think something got left behind? Ask in the <a href="{{ url_for('discord') }}" target="_blank" rel="noopener">Discord</a> and I'll sort it.</p>
+
+  <h2>Kids</h2>
+  <p>Minecraft and Discord have their own age rules - follow those. If you're under 13, don't make a Reliable Client account.</p>
+
+  <h2>Changes</h2>
+  <p>If this changes, I'll update the date at the top and post about it in the Discord.</p>
+
+  <p>See also the <a href="{{ url_for('terms') }}">Terms of Service</a>.</p>
+</section>
+{% endblock %}
