@@ -50,6 +50,12 @@ def versions():
         for r in mc["releases"]:
             r["file"] = f"{mc['id']}/Reliable-Client-Setup-{r['version']}.exe"
             r["hosted"] = os.path.exists(os.path.join(RELEASES, r["file"]))
+            pf = f"{mc['id']}/Reliable-Client-Patch-{r['version']}.bin"
+            pt = r.get("patch")
+            r["patch_hosted"] = bool(isinstance(pt, dict) and os.path.exists(os.path.join(RELEASES, pf))
+                                     and os.path.getsize(os.path.join(RELEASES, pf)) == pt.get("size"))
+            if r["patch_hosted"]:
+                r["patch_file"] = pf
     return data
 
 
@@ -355,8 +361,14 @@ def api_dev_latest():
     import time as _t
     exp = int(_t.time()) + 900
     url = url_for("api_dev_file", ver=b["version"], e=exp, s=_sign(b["version"], exp), _external=True, _scheme="https")
-    resp = jsonify({"version": b["version"], "file": "Reliable-Client-Build-Setup.exe", "size": b.get("size"),
-                    "sha256": b.get("sha256"), "date": b.get("date"), "notes": b.get("notes", ""), "url": url})
+    out = {"version": b["version"], "file": "Reliable-Client-Build-Setup.exe", "size": b.get("size"),
+           "sha256": b.get("sha256"), "date": b.get("date"), "notes": b.get("notes", ""), "url": url}
+    pt = b.get("patch")
+    if isinstance(pt, dict) and pt.get("file") and os.path.exists(os.path.join(DEV_BUILDS, pt["file"])):
+        out["patch"] = {"url": url_for("api_dev_file", ver=b["version"], k="patch", e=exp, s=_sign(b["version"] + "|patch", exp),
+                                       _external=True, _scheme="https"),
+                        "size": pt["size"], "sha256": pt["sha256"], "electron": pt.get("electron", ""), "extras": pt.get("extras", "")}
+    resp = jsonify(out)
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -390,8 +402,21 @@ def api_dev_upload_start():
     if not re.fullmatch(r"\d+\.\d+\.\d+", ver) or not isinstance(size, int) or not 0 < size <= UPLOAD_MAX \
             or not re.fullmatch(r"[a-f0-9]{64}", sha):
         return jsonify({"error": "bad request"}), 400
-    if any(b["version"] == ver and b["local"] for b in dev_builds()):
+    kind = "patch" if j.get("kind") == "patch" else "setup"
+    electron = str(j.get("electron", ""))[:20]
+    extras = str(j.get("extras", "")).lower()
+    if extras and not re.fullmatch(r"[a-f0-9]{64}", extras):
+        return jsonify({"error": "bad request"}), 400
+    have = next((b for b in dev_builds() if b["version"] == ver and b["local"]), None)
+    if kind == "setup" and have:
         return jsonify({"error": "already there", "done": True}), 409
+    if kind == "patch":
+        if not have:
+            return jsonify({"error": "upload the Build setup first"}), 409
+        if isinstance(have.get("patch"), dict):
+            return jsonify({"error": "already there", "done": True}), 409
+        if not re.fullmatch(r"\d+\.\d+\.\d+", electron):
+            return jsonify({"error": "bad request"}), 400
     os.makedirs(DEV_BUILDS, exist_ok=True)
     os.chmod(DEV_BUILDS, 0o700)
     # drop unfinished uploads older than a day
@@ -405,7 +430,8 @@ def api_dev_upload_start():
     with open(_upload_path(uid), "wb"):
         pass
     with open(_upload_path(uid) + ".json", "w") as f:
-        json.dump({"version": ver, "size": size, "sha256": sha, "notes": str(j.get("notes", ""))[:500]}, f)
+        json.dump({"version": ver, "size": size, "sha256": sha, "notes": str(j.get("notes", ""))[:500],
+                   "kind": kind, "electron": electron, "extras": extras}, f)
     return jsonify({"id": uid, "piece": UPLOAD_PIECE})
 
 
@@ -450,7 +476,10 @@ def api_dev_upload_finish(uid):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     try:
-        mod.add(p, meta["version"], meta["notes"])
+        if meta.get("kind") == "patch":
+            mod.add_patch(p, meta["version"], meta.get("electron", ""), meta.get("extras", ""))
+        else:
+            mod.add(p, meta["version"], meta["notes"])
     except Exception as e:  # keep the upload so it can be filed by hand
         return jsonify({"error": "couldn't file it: " + str(e)[:300]}), 500
     return jsonify({"ok": True, "version": meta["version"]})
@@ -466,8 +495,16 @@ def api_dev_file(ver):
     except ValueError:
         abort(403)
     sig = request.args.get("s", "")
-    if exp < _t.time() or not hmac.compare_digest(sig, _sign(ver, exp)):
+    patch = request.args.get("k") == "patch"
+    if exp < _t.time() or not hmac.compare_digest(sig, _sign(ver + ("|patch" if patch else ""), exp)):
         abort(403)
+    if patch:
+        for b in dev_builds():
+            pt = b.get("patch")
+            if b["version"] == ver and isinstance(pt, dict) and pt.get("file"):
+                return send_from_directory(DEV_BUILDS, pt["file"], as_attachment=True,
+                                           download_name="Reliable-Client-Build-Patch.bin", max_age=0)
+        abort(404)
     for b in dev_builds():
         if b["version"] == ver and b["local"]:
             return send_from_directory(DEV_BUILDS, b["file"], as_attachment=True,
@@ -485,6 +522,11 @@ def api_latest():
     resp = jsonify(minecraft=l["minecraft"], version=l["version"], mod=l.get("mod"), size=l["size"], sha256=l["sha256"],
                    file="Reliable-Client-Setup.exe", url=url_for("files", path=l["file"], _external=True, _scheme="https"),
                    date=l.get("date"), notes=l.get("notes", []))
+    if l.get("patch_hosted"):
+        pt = l["patch"]
+        resp = jsonify({**resp.get_json(), "patch": {
+            "url": url_for("files", path=l["patch_file"], _external=True, _scheme="https"),
+            "size": pt["size"], "sha256": pt["sha256"], "electron": pt.get("electron", ""), "extras": pt.get("extras", "")}})
     resp.headers["Cache-Control"] = "no-cache"
     return resp
 

@@ -1,11 +1,11 @@
 {
   "launcher": {
-    "version": "0.10.10",
+    "version": "0.12.0",
     "file": "Reliable-Client-Setup.exe",
-    "size": 102201804,
-    "sha256": "cd39f1ffc27db9c2635eb40a222d171aa3f8ef0537b24a0391adc82ecf3f7641",
+    "size": 97339328,
+    "sha256": "b89a987740c4829e9f05d7526e6978b13ecb77e20a879ff7714819a42b59aaea",
     "mod": "1.79",
-    "notes": "Fixed: the music player's record spins only while music is playing."
+    "notes": "Welcome screen, Music page, Settings tabs, full-screen layout, Discord status, smaller updates."
   },
-  "published": "2026-12-12"
+  "published": "2026-12-13"
 }

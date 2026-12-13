@@ -50,6 +50,9 @@ def _trim(builds):
         if os.path.exists(p):
             os.remove(p)
         old.pop("file", None)
+        pt = old.pop("patch", None)
+        if isinstance(pt, dict) and pt.get("file") and os.path.exists(os.path.join(DEV, pt["file"])):
+            os.remove(os.path.join(DEV, pt["file"]))
         old["drive"] = True        # the copy in the Drive folder
     return builds
 
@@ -72,6 +75,28 @@ def _save(builds, cfg):
         json.dump(cfg, f, indent=2)
     os.chmod(tmp, 0o600)
     os.replace(tmp, CFG)
+
+
+def add_patch(src, ver, electron, extras=""):
+    """Files the small update (the launcher's app files only) that goes with an already-filed Build setup."""
+    if not re.fullmatch(r"\d+\.\d+\.\d+", ver) or not re.fullmatch(r"\d+\.\d+\.\d+", electron or ""):
+        raise ValueError("bad version")
+    cfg = json.load(open(CFG))
+    builds = [b for b in cfg.get("dev_builds", []) if isinstance(b, dict)]
+    b = next((b for b in builds if b.get("version") == ver and b.get("file")), None)
+    if not b:
+        raise ValueError("no Build " + ver + " on the server")
+    name = f"Reliable-Client-Build-Patch-{ver}.bin"
+    dst = os.path.join(DEV, name)
+    os.replace(src, dst)
+    os.chmod(dst, 0o600)
+    h = hashlib.sha256()
+    with open(dst, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    b["patch"] = {"file": name, "size": os.path.getsize(dst), "sha256": h.hexdigest(), "electron": electron, "extras": extras or ""}
+    _save(builds, cfg)
+    return f"Build {ver} small update added ({b['patch']['size']} bytes)"
 
 
 def trim():
