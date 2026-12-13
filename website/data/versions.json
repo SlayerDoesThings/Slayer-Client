@@ -8,6 +8,25 @@
       "status": "current",
       "releases": [
         {
+          "version": "0.12.0",
+          "mod": "1.79",
+          "date": "2026-12-13",
+          "size": 97339328,
+          "sha256": "b89a987740c4829e9f05d7526e6978b13ecb77e20a879ff7714819a42b59aaea",
+          "source": "https://github.com/SlayerDoesThings/Slayer-Client/raw/6f87b13cec6a92ebb5a3e7d0297e4ad6b69a9f00/downloads/Reliable-Client-Setup.exe",
+          "notes": [
+            "New: a short welcome the first time you open the launcher - checks Minecraft, picks your memory, and helps you sign in",
+            "New: Music has its own page in the sidebar",
+            "New: Settings is split into tabs (Game, Account, Sound & Music, Look, Advanced)",
+            "New: your Discord profile shows \"Playing Reliable Client\" while you play (turn it off in Settings - Game)",
+            "Full screen: the whole launcher scales up and every page uses the full window",
+            "Home shows one simple \"Ready to play\" line, or exactly what's wrong",
+            "Servers, Mods and Friends have proper empty pages with buttons to get started",
+            "Setup is smaller too (the built-in songs take half the space now)",
+            "Reliable Client 1.79 built in"
+          ]
+        },
+        {
           "version": "0.10.10",
           "mod": "1.79",
           "date": "2026-12-12",
