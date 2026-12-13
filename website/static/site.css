@@ -258,6 +258,7 @@ code { font: 13px ui-monospace, monospace; color: var(--pl); }
 .buildcard details { margin: 6px 0 8px; } .buildcard summary { cursor: pointer; color: var(--pl); font-weight: 600; }
 
 /* terms / privacy */
+.legal, .legal * { text-align: left; }
 .legal { max-width: 780px; margin: 0 auto; padding: 10px 20px 90px; line-height: 1.7; color: var(--dim, #b9aecb); font-size: 15.5px; }
 .legal h2 { color: var(--text, #fff); font-size: 19px; margin: 30px 0 6px; }
 .legal p { margin: 0 0 12px; }
