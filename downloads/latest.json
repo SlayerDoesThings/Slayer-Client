@@ -1,11 +1,11 @@
 {
   "launcher": {
-    "version": "0.12.0",
+    "version": "0.13.15",
     "file": "Reliable-Client-Setup.exe",
-    "size": 97339328,
-    "sha256": "b89a987740c4829e9f05d7526e6978b13ecb77e20a879ff7714819a42b59aaea",
-    "mod": "1.79",
-    "notes": "Welcome screen, Music page, Settings tabs, full-screen layout, Discord status, smaller updates."
+    "size": 101528854,
+    "sha256": "ac7533e474067bc3660040591904a64e2c0dccbdb316b37c919555c4ad0547f7",
+    "mod": "1.91",
+    "notes": "New look, Mods menu in Minecraft, Minecraft 26.4, cosmetics, Tree Cutter and Vein Miner, Discord launcher status."
   },
-  "published": "2026-12-13"
+  "published": "2026-12-18"
 }
